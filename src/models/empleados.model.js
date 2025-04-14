@@ -22,12 +22,13 @@ const employeeSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
-  tipoHorario: {
+  tipoHorarioId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "TipoHorario",
-    required: true,
+    ref: 'TipoHorario',
+    required: [true, 'Tipo de horario es requerido'],
   },
   
+
 });
 
 

@@ -17,7 +17,7 @@ export const register = async (req, res) => {
       email,
       username,
       password: passworddhash,
-      role, // ✅ Agregado: guardar el rol
+      role, 
     });
 
     const userSaved = await newUser.save();
@@ -28,7 +28,7 @@ export const register = async (req, res) => {
       id: userSaved._id,
       username: userSaved.username,
       email: userSaved.email,
-      role: userSaved.role, // ✅ Agregado en respuesta
+      role: userSaved.role, 
       createdAt: userSaved.createdAt,
       updatedAt: userSaved.updatedAt,
     });
@@ -56,7 +56,7 @@ export const login = async (req, res) => {
       id: userFound._id,
       username: userFound.username,
       email: userFound.email,
-      role: userFound.role, // ✅ Agregado en respuesta
+      role: userFound.role, 
       createdAt: userFound.createdAt,
       updatedAt: userFound.updatedAt,
     });
@@ -82,7 +82,7 @@ export const profile = async (req, res) => {
     id: userFound._id,
     username: userFound.username,
     email: userFound.email,
-    role: userFound.role, // ✅ Agregado en respuesta
+    role: userFound.role, 
     createdAt: userFound.createdAt,
     updatedAt: userFound.updatedAt,
   });
@@ -103,7 +103,7 @@ export const verifyToken = async (req, res) => {
       id: userFound._id,
       username: userFound.username,
       email: userFound.email,
-      role: userFound.role, // ✅ Agregado en respuesta
+      role: userFound.role, 
     });
   });
 };
