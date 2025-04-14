@@ -4,32 +4,26 @@ import { useAuth } from "../context/AuthContext";
 
 function NavbarAdmin() {
   const { isAuthenticated, logout, user } = useAuth();
+  console.log("User desde NavbarAdmin:", user); 
 
   return (
-    <nav className="bg-zinc-700 my-3 flex justify-between py-5 px-10 rounded-lg">
-      <Link to={isAuthenticated ? "/employees" : "/"}>
-        <h1 className="text-2xl font-bold">Admin Panel</h1>
+    <nav className="bg-gradient-to-b from-blue-900 to-blue-400 text-white flex justify-between items-center py-4 px-8 shadow-md">
+      <Link to={isAuthenticated ? "/employees" : "/"} className="flex items-center gap-3">
+        <h1 className="text-2xl font-bold text-white">Admin Panel</h1>
       </Link>
-      <ul className="flex gap-x-4 items-center">
+
+      <ul className="flex gap-x-6 items-center text-white font-medium">
         {isAuthenticated ? (
           <>
-            <li>
-              Welcome, <span className="font-semibold">{user?.name}</span>
-            </li>
-            <li>
-              <Link to="/employees" className="hover:underline">
-                Empleados
-              </Link>
-            </li>
-            <li>
-              <Link to="/add-employee" className="hover:underline">
-                Agregar Empleado
-              </Link>
-            </li>
+              <li className="text-sm">
+           <span className="font-semibold">{user?.username}</span>
+              </li>
+        
+          
             <li>
               <button
                 onClick={logout}
-                className="text-red-400 hover:text-red-500"
+                className="text-red-300 hover:text-red-500"
               >
                 Logout
               </button>
@@ -38,10 +32,10 @@ function NavbarAdmin() {
         ) : (
           <>
             <li>
-              <Link to="/login">Login</Link>
+              <Link to="/login" className="hover:underline">Login</Link>
             </li>
             <li>
-              <Link to="/register">Register</Link>
+              <Link to="/register" className="hover:underline">Register</Link>
             </li>
           </>
         )}

@@ -1,33 +1,130 @@
-import React from "react";
-import { useEmployees } from "../context/EmpleadoContext";  // Asegúrate de que la ruta es correcta
+import React, { useEffect, useState } from "react";
+import { useEmployees } from "../context/EmpleadoContext"; 
 import { Link } from "react-router-dom";
+import EditIcon from '@mui/icons-material/Edit';  
+import DeleteIcon from '@mui/icons-material/Delete';  
 
-function EmployeeCard({ employee }) {
-  const { deleteEmployee } = useEmployees();
+function EmployeeCard({ searchTerm }) {
+  const { getEmployees, employees, deleteEmployee } = useEmployees();
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 8; 
+
+  useEffect(() => {
+    getEmployees();
+  }, [getEmployees]);
+
+  // Filtrado de empleados basado en searchTerm
+  const filteredEmployees = employees.filter((employee) =>
+    [employee.name, employee.email, employee.role]
+      .join(" ")
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase())
+  );
+
+  const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentEmployees = filteredEmployees.slice(startIndex, startIndex + itemsPerPage);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
+
+  const goToPreviousPage = () => {
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  };
+
+  const goToNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+  };
 
   return (
-    <div className="bg-zinc-600 max-w-md w-full p-6 rounded-md shadow-md">
-      <header className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2">
-        <h2 className="text-xl font-semibold text-white break-words">
-          {employee.name}
-        </h2>
-        <div className="flex gap-2 flex-wrap">
-          <Link
-            to={`/employees/${employee._id}`}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-sm"
-          >
-            Edit
-          </Link>
+    <div className="container mx-auto px-4 py-6">
+      {/* Tabla con los empleados */}
+      <div className="overflow-x-auto mb-6">
+      <table className="min-w-full bg-zinc-300 text-dark shadow-md rounded-md">
+      <thead className="bg-gray-100">
+            <tr className="border-b border-zinc-500"> 
+              <th className="py-2 px-4 text-left">Nombre</th>
+              <th className="py-2 px-4 text-left">Email</th>
+              <th className="py-2 px-4 text-left">Rol</th>
+              <th className="py-2 px-4 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {currentEmployees.length > 0 ? (
+              currentEmployees.map((employee, index) => (
+                <tr
+                  key={employee._id}
+                  className={`hover:bg-gray-50 transition-all ${
+                    index % 2 === 0 ? "bg-gray-50" : ""
+                  }`}
+                >
+                  <td className="py-2 px-4 border-t border-b border-gray-200">{employee.name}</td>
+                  <td className="py-2 px-4 border-t border-b border-gray-200">{employee.email}</td>
+                  <td className="py-2 px-4 border-t border-b border-gray-200">{employee.role}</td>
+                  <td className="py-2 px-4 border-t border-b border-gray-200 text-center">
+                    <div className="flex justify-center space-x-4">
+                      <Link
+                        to={`/employees/${employee._id}`}
+                        className="text-blue-500 hover:text-blue-600 text-sm flex items-center"
+                      >
+                        <EditIcon className="mr-1" /> 
+                      </Link>
+                      <button
+                        onClick={() => deleteEmployee(employee._id)}
+                        className="text-red-500 hover:text-red-600 text-sm flex items-center"
+                      >
+                        <DeleteIcon className="mr-1" /> 
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="4" className="text-center py-4 text-gray-500">
+                  No se encontraron empleados.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Paginación */}
+      {totalPages > 1 && (
+        <div className="flex justify-center mt-4 space-x-2 items-center">
           <button
-            onClick={() => deleteEmployee(employee._id)}
-            className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md text-sm"
+            onClick={goToPreviousPage}
+            className="px-3 py-1 rounded-md text-gray-800 hover:bg-gray-300 disabled:opacity-50"
+            disabled={currentPage === 1}
           >
-            Delete
+            &lt;
+          </button>
+          
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+            <button
+              key={pageNum}
+              onClick={() => handlePageChange(pageNum)}
+              className={`px-3 py-1 rounded-md ${
+                currentPage === pageNum
+                  ? "bg-blue-500 text-white"
+                  : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+              }`}
+            >
+              {pageNum}
+            </button>
+          ))}
+
+          <button
+            onClick={goToNextPage}
+            className="px-3 py-1 rounded-md text-gray-800 hover:bg-gray-300 disabled:opacity-50"
+            disabled={currentPage === totalPages}
+          >
+            &gt; 
           </button>
         </div>
-      </header>
-      <p className="text-slate-300 mb-1 break-words">Email: {employee.email}</p>
-      <p className="text-slate-300 mb-1 break-words">Role: {employee.role}</p>
+      )}
     </div>
   );
 }

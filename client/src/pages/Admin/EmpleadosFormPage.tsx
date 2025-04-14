@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useEmployees } from "../../context/EmpleadoContext";  // Asegúrate de que la ruta es correcta
 import { useNavigate, useParams } from "react-router-dom";
+import MenuAdmin from "../../menu/menuAdmin";
 
 function EmployeesFormPage() {
   const { register, handleSubmit, setValue } = useForm();
@@ -41,14 +42,17 @@ function EmployeesFormPage() {
   });
 
   return (
-    <div className="bg-zinc-800 max-w-md w-full p-10 rounded-md">
+    <div className="flex min-h-screen">
+      <MenuAdmin />
+      <div className="flex-1 bg-gray-100 p-10">
+      <div className="bg-white shadow-lg max-w-md w-full p-8 rounded-2xl mx-auto transition-all duration-300">
       <form onSubmit={onSubmit}>
         <label htmlFor="name">Name</label>
         <input
           type="text"
           placeholder="Name"
           {...register("name")}
-          className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
+          className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
           autoFocus
         />
 
@@ -57,23 +61,38 @@ function EmployeesFormPage() {
           type="email"
           placeholder="Email"
           {...register("email")}
-          className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
-        />
+          className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          />
 
         <label htmlFor="role">Role</label>
         <select
           {...register("role")}
-          className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
-        >
+          className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          >
           <option value="employee">Employee</option>
           <option value="admin">Admin</option>
         </select>
-
-        <button className="bg-indigo-500 hover:bg-indigo-600 px-3 py-2 rounded-md text-white mt-4">
-          Save
-        </button>
+        <div className="flex justify-end gap-2">
+              <button
+                type="submit"
+                className="bg-blue-400 px-4 py-2 rounded-md text-white mt-4"
+              >
+                Guardar
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/employees")}
+                className="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-md mt-4"
+              >
+                Cerrar
+              </button>
+            </div>
       </form>
     </div>
+      </div>
+   
+    </div>
+ 
   );
 }
 

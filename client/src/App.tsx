@@ -17,6 +17,7 @@ import Navbar from './components/Navbar';
 import NavbarAdmin from './components/NavbarAdmin';
 import { useAuth } from './context/AuthContext';
 
+
 function App() {
   return (
     <AuthProvider>
@@ -50,18 +51,18 @@ function App() {
   );
 }
 
-// Componente que usa el hook useAuth
+
 function AuthContent() {
   const { user, isAuthenticated } = useAuth();
 
   return (
     <>
-      {isAuthenticated && user?.role === 'admin' ? (
-        <NavbarAdmin />
-      ) : (
-        <Navbar />
-      )}
-    </>
+    {isAuthenticated && user?.role === 'admin' ? (
+      <NavbarAdmin />
+    ) : (
+      <Navbar />
+    )}
+  </>
   );
 }
 
