@@ -16,20 +16,13 @@ const employeeSchema = new mongoose.Schema({
     default: 'employee',
   },
   photo: {
-    type: String, 
+    type: String, // URL de la foto cargada
   },
   dateJoined: {
     type: Date,
     default: Date.now,
   },
-  tipoHorario: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "TipoHorario",
-    required: true,
-  },
-  
 });
-
 
 const Employee = mongoose.model('Employee', employeeSchema);
 

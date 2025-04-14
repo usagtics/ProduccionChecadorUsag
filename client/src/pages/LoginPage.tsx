@@ -20,31 +20,24 @@ function LoginPage() {
   const { signin, errors: signinErrors, isAuthenticated, user } = useAuth();  // Desestructuración aquí
   const navigate = useNavigate();
   
-  const onSubmit = async (data: FormData) => {
-    await signin(data);  
+  const onSubmit = (data: FormData) => {
+    signin(data);
   };
   
   useEffect(() => {
-    console.log("isAuthenticated:", isAuthenticated);  
-    console.log("user:", user);  
-  
     if (isAuthenticated && user) {
+      // Aquí puedes acceder al rol y redirigir según corresponda
       if (user.role === "admin") {
-        console.log("Redirigiendo a /employees");
-        navigate("/employees");
+        navigate("/employees");  // Redirige a empleados si es admin
       } else {
-        console.log("Redirigiendo a /tasks");
-        navigate("/tasks");
+        navigate("/tasks");  // Redirige a tareas si no es admin
       }
     }
   }, [isAuthenticated, user, navigate]);
-  
-  
-  
 
   return (
     <div className="relative flex h-screen items-center justify-center bg-gradient-to-br from-blue-300 via-blue-500 to-blue-700 overflow-hidden">
-
+      {/* Figuras geométricas animadas */}
       {[...Array(4)].map((_, i) => (
         <div
           key={i}
@@ -101,29 +94,29 @@ function LoginPage() {
               helperText={errors.email?.message}
               InputLabelProps={{
                 style: {
-                  color: "#FFFFFF", 
+                  color: "#FFFFFF", // Color del label cuando el campo está vacío
                 },
               }}
               sx={{
                 "& .MuiOutlinedInput-root": {
                   "& fieldset": {
-                    borderColor: "white", 
+                    borderColor: "white", // Borde blanco cuando no está enfocado
                   },
                   "&:hover fieldset": {
-                    borderColor: "white", 
+                    borderColor: "white", // Borde blanco cuando el campo se enfoca
                   },
                   "&.Mui-focused fieldset": {
-                    borderColor: "blue", 
+                    borderColor: "blue", // Borde azul cuando está enfocado
                   },
                   "& input": {
-                    color: "white", 
+                    color: "white", // Cambia el color del texto a blanco dentro del campo
                   },
                 },
                 "& .MuiInputLabel-root.Mui-focused": {
-                  color: "blue", 
+                  color: "blue", // Cambia el color del label a azul cuando está enfocado
                 },
                 "& .MuiInputLabel-root.MuiFormLabel-filled": {
-                  color: "blue",
+                  color: "blue", // El color del label cuando el campo tiene valor
                 },
               }}
             />
@@ -146,29 +139,29 @@ function LoginPage() {
               helperText={errors.password?.message}
               InputLabelProps={{
                 style: {
-                  color: "#FFFFFF", 
+                  color: "#FFFFFF", // Color del label cuando el campo está vacío
                 },
               }}
               sx={{
                 "& .MuiOutlinedInput-root": {
                   "& fieldset": {
-                    borderColor: "white", 
+                    borderColor: "white", // Borde blanco cuando no está enfocado
                   },
                   "&:hover fieldset": {
-                    borderColor: "white", 
+                    borderColor: "white", // Borde blanco cuando el campo se enfoca
                   },
                   "&.Mui-focused fieldset": {
-                    borderColor: "blue",
+                    borderColor: "blue", // Borde azul cuando está enfocado
                   },
                   "& input": {
-                    color: "white", 
+                    color: "white", // Cambia el color del texto a blanco dentro del campo
                   },
                 },
                 "& .MuiInputLabel-root.Mui-focused": {
-                  color: "blue", 
+                  color: "blue", // Cambia el color del label a azul cuando está enfocado
                 },
                 "& .MuiInputLabel-root.MuiFormLabel-filled": {
-                  color: "blue", 
+                  color: "blue", // El color del label cuando el campo tiene valor
                 },
               }}
             />
