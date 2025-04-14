@@ -13,5 +13,5 @@ const tipoHorarioSchema = new mongoose.Schema({
 });
 
 const TipoHorario = mongoose.model('TipoHorario', tipoHorarioSchema);
-export default TipoHorario;
 
+export default TipoHorario;

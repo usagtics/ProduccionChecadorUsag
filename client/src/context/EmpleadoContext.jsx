@@ -36,7 +36,7 @@ export function EmployeeProvider({ children }) {
       console.log("✅ Empleado creado:", res.data);
       return res.data;
     } catch (error) {
-      console.error("Error al crear el empleado:", error.response?.data || error.message);
+      console.error("❌ Error al crear el empleado:", error.response?.data || error.message);
       throw error;
     }
   };

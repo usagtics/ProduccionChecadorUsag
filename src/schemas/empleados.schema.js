@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-
+// Schema para crear un empleado
 export const createEmployeeSchema = z.object({
   name: z.string({
     required_error: "Name is required"
@@ -23,6 +23,7 @@ export const createEmployeeSchema = z.object({
   }).min(1, { message: "El tipo de horario no puede estar vacío" })
 });
 
+// Schema para actualizar un empleado
 export const updateEmployeeSchema = z.object({
   name: z.string().min(3).optional(),
   email: z.string().email().optional(),

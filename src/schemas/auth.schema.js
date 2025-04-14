@@ -17,7 +17,7 @@ export const registerSchema = z.object({
   role: z.enum(['admin', 'client'], {
     required_error: 'Role is required',
     invalid_type_error: 'Role must be either admin or client',
-  }), 
+  }), // ✅ Agregado
 });
 
 export const loginSchema = z.object({

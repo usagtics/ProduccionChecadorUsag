@@ -1,8 +1,10 @@
 import Employee from '../models/empleados.model.js';
 import TipoHorario from "../models/tipoHorario.model.js";
 
+// Función para obtener todos los empleados con su tipoHorario
 export const getEmployees = async (req, res) => {
   try {
+    // Utilizamos .populate() para obtener el tipoHorario relacionado con cada empleado
     const employees = await Employee.find().populate('tipoHorario');
     res.json(employees);
   } catch (error) {
@@ -13,14 +15,8 @@ export const getEmployees = async (req, res) => {
 
 export const createEmployee = async (req, res) => {
   try {
-    console.log("Datos recibidos en el backend:", req.body);
-
     const { name, email, role, tipoHorario } = req.body;
 
-    // ✅ Validar que sea un ObjectId válido antes de usar findById
-    if (!mongoose.Types.ObjectId.isValid(tipoHorario)) {
-      return res.status(400).json({ message: "El ID de tipoHorario no es válido" });
-    }
 
     const tipoHorarioExistente = await TipoHorario.findById(tipoHorario);
     if (!tipoHorarioExistente) {
@@ -31,16 +27,16 @@ export const createEmployee = async (req, res) => {
       name,
       email,
       role,
-      tipoHorario,
+      tipoHorario, 
     });
 
     const savedEmployee = await newEmployee.save();
     res.json(savedEmployee);
   } catch (error) {
-    console.error("Error al crear empleado:", error); // Agrega este log para depurar
-    return res.status(500).json({ message: "Error interno del servidor", error: error.message });
+    return res.status(500).json({ message: "Something went wrong", error });
   }
 };
+
 
 export const getEmployee = async (req, res) => {
   try {

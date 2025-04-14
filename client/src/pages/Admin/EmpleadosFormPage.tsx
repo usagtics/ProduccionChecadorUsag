@@ -9,7 +9,6 @@ import MenuAdmin from "../../menu/menuAdmin";
 interface TipoHorario {
   _id: string;
   nombre: string;
-
 }
 
 function EmployeesFormPage() {
@@ -46,7 +45,7 @@ useEffect(() => {
           setValue("name", employee.name);
           setValue("email", employee.email);
           setValue("role", employee.role);
-        setValue("tipoHorarioId", employee.tipoHorarioId || ""); // Asegúrate de que el valor sea válido
+          setValue("tipoHorarioId", employee.tipoHorarioId); 
         }
       }
     }
@@ -54,14 +53,6 @@ useEffect(() => {
   }, [params.id, getEmployee, setValue]);
 
   const onSubmit = handleSubmit(async (data) => {
-    console.log("Datos a enviar:", data);  
-
-    if (!data.tipoHorarioId) {
-      alert("El tipo de horario es obligatorio");
-      return;
-    }
-  
-    console.log(data); 
     try {
       if (params.id) {
         await updateEmployee(params.id, data);
@@ -73,7 +64,6 @@ useEffect(() => {
       console.error("Error submitting form:", error);
     }
   });
-  
 
   return (
     <div className="flex min-h-screen">
