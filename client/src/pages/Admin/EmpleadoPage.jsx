@@ -11,7 +11,9 @@ function EmployeePage() {
 
   useEffect(() => {
     getEmployees();
-  }, [getEmployees]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  
 
   return (
     <div className="flex h-screen">
@@ -59,7 +61,7 @@ function EmployeePage() {
           </div>
         </div>
 
-        {/* Tarjetas de empleados */}
+      
         <EmployeeCard searchTerm={searchTerm} />
       </div>
     </div>

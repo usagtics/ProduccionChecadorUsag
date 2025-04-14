@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useCallback  } from "react";
 import {
   createEmployeeRequest,
   getEmployeesRequest,
@@ -20,16 +20,14 @@ export const useEmployees = () => {
 export function EmployeeProvider({ children }) {
   const [employees, setEmployees] = useState([]);
 
-  const getEmployees = async () => {
+  const getEmployees = useCallback(async () => {
     try {
       const res = await getEmployeesRequest();
       setEmployees(res.data);
     } catch (error) {
       console.error(error);
     }
-  };
-
-
+  }, []); 
   const createEmployee = async (employee) => {
         const res = await createEmployeeRequest(employee); 
        console.log(res)
