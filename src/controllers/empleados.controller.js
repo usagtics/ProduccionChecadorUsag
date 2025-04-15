@@ -1,37 +1,67 @@
 import Employee from '../models/empleados.model.js';
+import tipoHorarioModel from '../models/tipoHorario.model.js';
 
-// Función para obtener todos los empleados
+// Obtener todos los empleados
 export const getEmployees = async (req, res) => {
   try {
-    const employees = await Employee.find();
-    res.json(employees);
+    // Obtener todos los empleados y hacer populate de tipoHorario con solo la descripción
+    const employees = await Employee.find()
+      .populate('tipoHorario', 'descripcion') // Esto asegura que solo obtienes el campo descripcion
+      .exec();
+
+    // Si algún empleado no tiene asignado un tipoHorario, lo asignamos a null o un valor por defecto
+    employees.forEach(employee => {
+      if (!employee.tipoHorario) {
+        employee.tipoHorario = null; // o algún valor por defecto
+      }
+    });
+
+    // Devolver la lista de empleados con los datos completos, incluyendo la descripcion del tipoHorario
+    return res.json(employees);
   } catch (error) {
-    return res.status(500).json({ message: "Something went wrong" });
+    console.error("Error en getEmployees:", error); // 👈 más claro
+    return res.status(500).json({ message: "Error al obtener los empleados" });
   }
 };
 
-// Función para crear un nuevo empleado
+// Crear nuevo empleado
 export const createEmployee = async (req, res) => {
   try {
-    const { name, email, role } = req.body;
+    const { name, email, role, tipoHorarioId } = req.body;
 
+    if (tipoHorarioId) {
+      // Validamos si el tipoHorarioId existe en la base de datos
+      const horarioExists = await tipoHorarioModel.findById(tipoHorarioId);
+      if (!horarioExists) {
+        return res.status(400).json({ message: 'Tipo de horario no válido' });
+      }
+    }
+
+    // Crear el nuevo empleado
     const newEmployee = new Employee({
       name,
       email,
       role,
+      tipoHorario: tipoHorarioId  // Asociamos el tipo de horario
     });
 
     const savedEmployee = await newEmployee.save();
     res.json(savedEmployee);
   } catch (error) {
-    return res.status(500).json({ message: "Something went wrong" });
+    console.error("Error al crear el empleado:", error);  // Agrega más detalles del error
+    return res.status(500).json({ message: "Error al crear el empleado", error: error.message }); // Retornamos el mensaje del error para depuración
   }
 };
 
-// Función para obtener un empleado específico
+
+
+// Obtener empleado específico
 export const getEmployee = async (req, res) => {
   try {
-    const employee = await Employee.findById(req.params.id);
+    const employee = await Employee.findById(req.params.id).populate({
+      path: 'tipoHorario',
+      select: 'descripcion'
+    });
     if (!employee) return res.status(404).json({ message: 'Employee not found' });
     res.json(employee);
   } catch (error) {
@@ -39,7 +69,7 @@ export const getEmployee = async (req, res) => {
   }
 };
 
-// Función para eliminar un empleado
+// Eliminar empleado
 export const deleteEmployee = async (req, res) => {
   try {
     const employee = await Employee.findByIdAndDelete(req.params.id);
@@ -51,22 +81,21 @@ export const deleteEmployee = async (req, res) => {
   }
 };
 
-// Función para actualizar un empleado
+// Actualizar empleado
 export const updateEmployee = async (req, res) => {
   try {
     const updatedEmployee = await Employee.findByIdAndUpdate(
-      req.params.id, // El ID del empleado que se va a actualizar
-      req.body, // El cuerpo de la solicitud contiene los campos a actualizar
-      { new: true } // Esto devuelve el documento actualizado en lugar del original
+      req.params.id,
+      req.body,
+      { new: true }
     );
 
     if (!updatedEmployee) {
       return res.status(404).json({ message: 'Employee not found' });
     }
 
-    res.json(updatedEmployee); // Retorna el empleado actualizado
+    res.json(updatedEmployee);
   } catch (error) {
-    return res.status(500).json({ message: "Something went wrong" }); // Retorna error si algo falla
+    return res.status(500).json({ message: "Something went wrong" });
   }
 };
-

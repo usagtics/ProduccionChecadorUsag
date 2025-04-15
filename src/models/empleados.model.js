@@ -18,10 +18,13 @@ const employeeSchema = new mongoose.Schema({
   photo: {
     type: String, // URL de la foto cargada
   },
+  tipoHorario: { type: mongoose.Schema.Types.ObjectId, ref: 'TipoHorario' }, // Referencia al tipo de horario
+
   dateJoined: {
     type: Date,
     default: Date.now,
   },
+
 });
 
 const Employee = mongoose.model('Employee', employeeSchema);
