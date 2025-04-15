@@ -32,7 +32,7 @@ function MenuAdmin() {
 
         {/* ✅ Nuevo link agregado */}
         <Link
-          to="/tipo-horario"
+          to="/tipo-horarios"
           className="flex items-center p-3 hover:bg-blue-400 rounded-md"
         >
           <HiTable className="mr-3 text-xl" />
