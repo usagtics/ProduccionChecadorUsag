@@ -1,8 +1,9 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useEmployees } from "../../context/EmpleadoContext";  // Asegúrate de que la ruta es correcta
+import { useEmployees } from "../../context/EmpleadoContext";
 import { useNavigate, useParams } from "react-router-dom";
 import MenuAdmin from "../../menu/menuAdmin";
+import axios from "axios"; // Asegúrate de tener esto para obtener los tipos de horario
 
 function EmployeesFormPage() {
   const { register, handleSubmit, setValue } = useForm();
@@ -10,7 +11,19 @@ function EmployeesFormPage() {
   const navigate = useNavigate();
   const params = useParams();
 
+  const [tipoHorarios, setTipoHorarios] = useState<TipoHorario[]>([]);
+
+  interface TipoHorario {
+    _id: string;
+    descripcion: string;
+  }
+  
   useEffect(() => {
+    async function fetchTipoHorarios() {
+      const res = await axios.get("http://localhost:4000/api/tipohorarios"); // Ajusta tu endpoint si es diferente
+      setTipoHorarios(res.data);
+    }
+
     async function loadEmployee() {
       if (params.id) {
         const employee = await getEmployee(params.id);
@@ -18,17 +31,21 @@ function EmployeesFormPage() {
           setValue("name", employee.name);
           setValue("email", employee.email);
           setValue("role", employee.role);
+          if (employee.tipoHorario?._id) {
+            setValue("tipoHorario", employee.tipoHorario._id);
+          }
         }
       }
     }
+
+    fetchTipoHorarios();
     loadEmployee();
-  }, [params.id]);  // Agregar params.id aquí
-  
- 
+  }, [params.id, setValue]);
+
   const onSubmit = handleSubmit(async (data) => {
     try {
       if (params.id) {
-        await updateEmployee(params.id, data);  // Asegúrate de que updateEmployee sea una función asíncrona
+        await updateEmployee(params.id, data);
       } else {
         await createEmployee(data);
       }
@@ -36,43 +53,54 @@ function EmployeesFormPage() {
     } catch (error) {
       console.error("Error submitting form:", error);
     }
-  
-
-    navigate("/employees");
   });
 
   return (
     <div className="flex min-h-screen">
       <MenuAdmin />
       <div className="flex-1 bg-gray-100 p-10">
-      <div className="bg-white shadow-lg max-w-md w-full p-8 rounded-2xl mx-auto transition-all duration-300">
-      <form onSubmit={onSubmit}>
-        <label htmlFor="name">Name</label>
-        <input
-          type="text"
-          placeholder="Name"
-          {...register("name")}
-          className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          autoFocus
-        />
+        <div className="bg-white shadow-lg max-w-md w-full p-8 rounded-2xl mx-auto transition-all duration-300">
+          <form onSubmit={onSubmit}>
+            <label htmlFor="name">Name</label>
+            <input
+              type="text"
+              placeholder="Name"
+              {...register("name")}
+              className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2"
+              autoFocus
+            />
 
-        <label htmlFor="email">Email</label>
-        <input
-          type="email"
-          placeholder="Email"
-          {...register("email")}
-          className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          />
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              placeholder="Email"
+              {...register("email")}
+              className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2"
+            />
 
-        <label htmlFor="role">Role</label>
-        <select
-          {...register("role")}
-          className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          >
-          <option value="employee">Employee</option>
-          <option value="admin">Admin</option>
-        </select>
-        <div className="flex justify-end gap-2">
+            <label htmlFor="role">Role</label>
+            <select
+              {...register("role")}
+              className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2"
+            >
+              <option value="employee">Employee</option>
+              <option value="admin">Admin</option>
+            </select>
+
+            <label htmlFor="tipoHorario">Tipo de Horario</label>
+            <select
+              {...register("tipoHorario")}
+              className="w-full border border-gray-300 text-gray-800 px-4 py-2 rounded-lg my-2"
+            >
+              <option value="">Selecciona un horario</option>
+              {tipoHorarios.map((horario) => (
+                <option key={horario._id} value={horario._id}>
+                  {horario.descripcion}
+                </option>
+              ))}
+            </select>
+
+            <div className="flex justify-end gap-2">
               <button
                 type="submit"
                 className="bg-blue-400 px-4 py-2 rounded-md text-white mt-4"
@@ -87,12 +115,10 @@ function EmployeesFormPage() {
                 Cerrar
               </button>
             </div>
-      </form>
-    </div>
+          </form>
+        </div>
       </div>
-   
     </div>
- 
   );
 }
 
