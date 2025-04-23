@@ -1,25 +1,21 @@
 import Employee from '../models/empleados.model.js';
 import tipoHorarioModel from '../models/tipoHorario.model.js';
 
-// Obtener todos los empleados
 export const getEmployees = async (req, res) => {
   try {
-    // Obtener todos los empleados y hacer populate de tipoHorario con solo la descripción
     const employees = await Employee.find()
-      .populate('tipoHorario', 'descripcion') // Esto asegura que solo obtienes el campo descripcion
+      .populate('tipoHorario', 'descripcion')
       .exec();
 
-    // Si algún empleado no tiene asignado un tipoHorario, lo asignamos a null o un valor por defecto
     employees.forEach(employee => {
       if (!employee.tipoHorario) {
-        employee.tipoHorario = null; // o algún valor por defecto
+        employee.tipoHorario = null;
       }
     });
 
-    // Devolver la lista de empleados con los datos completos, incluyendo la descripcion del tipoHorario
     return res.json(employees);
   } catch (error) {
-    console.error("Error en getEmployees:", error); // 👈 más claro
+    console.error("Error en getEmployees:", error);
     return res.status(500).json({ message: "Error al obtener los empleados" });
   }
 };
@@ -27,41 +23,38 @@ export const getEmployees = async (req, res) => {
 // Crear nuevo empleado
 export const createEmployee = async (req, res) => {
   try {
-    const { name, email, role, tipoHorarioId } = req.body;
+    const { name, email, role, tipoHorario } = req.body;
 
-    if (tipoHorarioId) {
-      // Validamos si el tipoHorarioId existe en la base de datos
-      const horarioExists = await tipoHorarioModel.findById(tipoHorarioId);
+    if (tipoHorario) {
+      const horarioExists = await tipoHorarioModel.findById(tipoHorario);
       if (!horarioExists) {
         return res.status(400).json({ message: 'Tipo de horario no válido' });
       }
     }
 
-    // Crear el nuevo empleado
     const newEmployee = new Employee({
       name,
       email,
       role,
-      tipoHorario: tipoHorarioId  // Asociamos el tipo de horario
+      tipoHorario
     });
 
     const savedEmployee = await newEmployee.save();
-    res.json(savedEmployee);
+
+    // Poblamos el tipoHorario para incluir la descripción en la respuesta
+    const populatedEmployee = await Employee.findById(savedEmployee._id).populate('tipoHorario', 'descripcion');
+
+    res.json(populatedEmployee);
   } catch (error) {
-    console.error("Error al crear el empleado:", error);  // Agrega más detalles del error
-    return res.status(500).json({ message: "Error al crear el empleado", error: error.message }); // Retornamos el mensaje del error para depuración
+    console.error("Error al crear el empleado:", error);
+    return res.status(500).json({ message: "Error al crear el empleado", error: error.message });
   }
 };
-
-
 
 // Obtener empleado específico
 export const getEmployee = async (req, res) => {
   try {
-    const employee = await Employee.findById(req.params.id).populate({
-      path: 'tipoHorario',
-      select: 'descripcion'
-    });
+    const employee = await Employee.findById(req.params.id).populate('tipoHorario', 'descripcion');
     if (!employee) return res.status(404).json({ message: 'Employee not found' });
     res.json(employee);
   } catch (error) {
@@ -84,11 +77,20 @@ export const deleteEmployee = async (req, res) => {
 // Actualizar empleado
 export const updateEmployee = async (req, res) => {
   try {
+    const { tipoHorario } = req.body;
+
+    if (tipoHorario) {
+      const horarioExists = await tipoHorarioModel.findById(tipoHorario);
+      if (!horarioExists) {
+        return res.status(400).json({ message: 'Tipo de horario no válido' });
+      }
+    }
+
     const updatedEmployee = await Employee.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true }
-    );
+    ).populate('tipoHorario', 'descripcion');
 
     if (!updatedEmployee) {
       return res.status(404).json({ message: 'Employee not found' });

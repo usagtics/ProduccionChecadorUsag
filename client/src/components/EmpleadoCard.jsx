@@ -12,6 +12,8 @@ function EmployeeCard({ searchTerm }) {
   useEffect(() => {
     getEmployees();
   }, [getEmployees]);
+  const [tipoHorarios, setTipoHorarios] = useState([]);
+
 
   // Filtrado de empleados basado en searchTerm
   const filteredEmployees = employees.filter((employee) =>
@@ -37,11 +39,11 @@ function EmployeeCard({ searchTerm }) {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
-  const handleTipoHorarioChange = (employeeId, tipoHorarioId) => {
-    // Aquí actualizarías el tipoHorario del empleado
+  const handleTipoHorarioChange = async (employeeId, tipoHorarioId) => {
     const updatedEmployee = { tipoHorario: { _id: tipoHorarioId } };
-    updateEmployee(employeeId, updatedEmployee);
+    await updateEmployee(employeeId, updatedEmployee);
   };
+  
 
   return (
     <div className="container mx-auto px-4 py-6">
@@ -68,19 +70,11 @@ function EmployeeCard({ searchTerm }) {
                   <td className="py-2 px-4 border-t border-b border-gray-200">{employee.email}</td>
                   <td className="py-2 px-4 border-t border-b border-gray-200">{employee.role}</td>
                   <td className="py-2 px-4 border-t border-b border-gray-200">
-                    {employee.tipoHorario ? employee.tipoHorario.name : "No asignado"}
-                    {/* Aquí puedes agregar un selector para cambiar el tipo de horario */}
-                    <select 
-                      onChange={(e) => handleTipoHorarioChange(employee._id, e.target.value)}
-                      value={employee.tipoHorario ? employee.tipoHorario._id : ""}
-                      className="ml-2 p-1 bg-gray-200 rounded"
-                    >
-                      <option value="">Seleccionar</option>
-                      {/* Reemplaza esto por tus tipos de horario disponibles */}
-                      <option value="1">Horario 1</option>
-                      <option value="2">Horario 2</option>
-                      <option value="3">Horario 3</option>
-                    </select>
+                  {employee.tipoHorario?.descripcion || "No asignado"}
+                 
+              
+                  
+                    
                   </td>
                   <td className="py-2 px-4 border-t border-b border-gray-200 text-center">
                     <div className="flex justify-center space-x-4">
@@ -91,11 +85,12 @@ function EmployeeCard({ searchTerm }) {
                         <EditIcon className="mr-1" /> 
                       </Link>
                       <button
-                        onClick={() => deleteEmployee(employee._id)}
-                        className="text-red-500 hover:text-red-600 text-sm flex items-center"
-                      >
-                        <DeleteIcon className="mr-1" /> 
-                      </button>
+  onClick={async () => await deleteEmployee(employee._id)}
+  className="text-red-500 hover:text-red-600 text-sm flex items-center"
+>
+  <DeleteIcon className="mr-1" />
+</button>
+
                     </div>
                   </td>
                 </tr>
