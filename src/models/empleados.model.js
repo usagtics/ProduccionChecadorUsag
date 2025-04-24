@@ -16,7 +16,7 @@ const employeeSchema = new mongoose.Schema({
     default: 'employee',
   },
   photo: {
-    type: String, // URL de la foto cargada
+    type: String, 
   },
   tipoHorario: { type: mongoose.Schema.Types.ObjectId, ref: 'TipoHorario' }, // Referencia al tipo de horario
 

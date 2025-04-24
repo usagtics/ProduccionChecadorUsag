@@ -11,18 +11,14 @@ function EmployeePage() {
 
   useEffect(() => {
     getEmployees();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
 
   return (
     <div className="flex h-screen">
-      {/* Menú de administración */}
       <MenuAdmin />
 
-      {/* Contenido principal */}
       <div className="flex-1 p-6 bg-gray-100 overflow-y-auto">
-        {/* Botón arriba de la tabla */}
         <div className="flex justify-center mb-4">
           <Link
             to="/add-employee"

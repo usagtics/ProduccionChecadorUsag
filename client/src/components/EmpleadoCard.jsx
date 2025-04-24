@@ -7,7 +7,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 function EmployeeCard({ searchTerm }) {
   const { getEmployees, employees, deleteEmployee, updateEmployee } = useEmployees();
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
+  const itemsPerPage = 15;
 
   useEffect(() => {
     getEmployees();
@@ -15,7 +15,6 @@ function EmployeeCard({ searchTerm }) {
   const [tipoHorarios, setTipoHorarios] = useState([]);
 
 
-  // Filtrado de empleados basado en searchTerm
   const filteredEmployees = employees.filter((employee) =>
     [employee.name, employee.email, employee.role]
       .join(" ")
@@ -47,7 +46,6 @@ function EmployeeCard({ searchTerm }) {
 
   return (
     <div className="container mx-auto px-4 py-6">
-      {/* Tabla con los empleados */}
       <div className="overflow-x-auto mb-6">
         <table className="min-w-full bg-zinc-300 text-dark shadow-md rounded-md">
           <thead className="bg-gray-100">
@@ -106,7 +104,6 @@ function EmployeeCard({ searchTerm }) {
         </table>
       </div>
 
-      {/* Paginación */}
       {totalPages > 1 && (
         <div className="flex justify-center mt-4 space-x-2 items-center">
           <button

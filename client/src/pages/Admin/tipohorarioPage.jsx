@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTipoHorario } from "../../context/tipoHorarioContext"; // Asegúrate de que esta ruta sea correcta
-import MenuAdmin from "../../menu/menuAdmin"; // Asegúrate de que esta ruta también sea correcta
-
+import { useTipoHorario } from "../../context/tipoHorarioContext"; 
+import MenuAdmin from "../../menu/menuAdmin"; 
 const TipoHorarioPage = () => {
   const navigate = useNavigate();
 
@@ -10,7 +9,7 @@ const TipoHorarioPage = () => {
     tipoHorarios,
     getTipoHorarios,
     createTipoHorario,
-    updateTipoHorario, // Asegúrate de que esta función esté en el contexto
+    updateTipoHorario, 
     deleteTipoHorario,
   } = useTipoHorario();
 
@@ -36,7 +35,7 @@ const TipoHorarioPage = () => {
     if (!formData.nombre || !formData.fechaCreacion) return;
 
     if (editMode) {
-      await updateTipoHorario(editingId, formData); // Asegúrate de que la función updateTipoHorario esté bien definida
+      await updateTipoHorario(editingId, formData); 
     } else {
       await createTipoHorario(formData);
     }
@@ -83,7 +82,7 @@ const TipoHorarioPage = () => {
           </div>
 
           <div>
-            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-700">Descripción</label>
+            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-700">Horario</label>
             <input
               type="text"
               className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
@@ -116,7 +115,7 @@ const TipoHorarioPage = () => {
           <thead className="bg-gray-100">
             <tr>
               <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Nombre</th>
-              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Descripción</th>
+              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Horario</th>
               <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Fecha de Creación</th>
               <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Acciones</th>
             </tr>

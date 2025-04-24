@@ -36,6 +36,7 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
+
             {/* protegidas */}
             <Route element={<ProtectedRoute />}>
               <Route path="/tasks" element={<TaskPage />} />

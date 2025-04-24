@@ -30,7 +30,6 @@ function MenuAdmin() {
           Empleados
         </Link>
 
-        {/* ✅ Nuevo link agregado */}
         <Link
           to="/tipo-horarios"
           className="flex items-center p-3 hover:bg-blue-400 rounded-md"
@@ -38,6 +37,7 @@ function MenuAdmin() {
           <HiTable className="mr-3 text-xl" />
           Tipos de Horario
         </Link>
+
       </div>
     </div>
   );

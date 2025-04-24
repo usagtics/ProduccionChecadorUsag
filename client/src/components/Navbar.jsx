@@ -1,56 +1,55 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
+  const { isAuthenticated, logout, user } = useAuth();
 
-    const {isAuthenticated, logout, user} = useAuth();
-    
+  return (
+    <nav className="bg-gradient-to-r from-blue-300 via-blue-500 to-blue-500 shadow-md py-4 px-6 flex items-center justify-between text-white">
 
-    return (
-       <nav className="bg-zinc-700 my-3 flex justify-between py-5 px-10 rounded-lg">
-       
-       <Link to={
-        isAuthenticated ? "/tasks" : "/"
-       }>
-       <h1 className="text-2x1 font bold">Tasks Manager</h1>
+      <Link
+        to={isAuthenticated ? "/tasks" : "/"}
+        className="text-2xl font-bold hover:text-yellow-200 transition"
+      >
+        USAG
+      </Link>
 
-       </Link>
-        <ul className="flex gap-x-2">
-            {isAuthenticated ?  (
-                <>
-                 <li>
-                 Welcome <span className="font-semibold">{user?.name}</span>
-                 </li>
-            <li>
-              <Link to="/add-task">Add Task</Link>
+      {/* Links */}
+      <ul className="flex items-center gap-6 font-medium">
+        {isAuthenticated ? (
+          <>
+            <li className="hidden md:block">
+              Bienvenido,{" "}
+              <span className="font-semibold text-yellow-200">{user?.name}</span>
             </li>
-            
+
+            <li>
+              <Link
+                to="/add-task"
+                className="hover:text-yellow-200 transition duration-200"
+              >
+                Añadir tarea
+              </Link>
+            </li>
+
+            <li>
+              <button
+                onClick={logout}
+                className="bg-red-500 text-white px-4 py-1 rounded-md hover:bg-red-600 transition"
+              >
+                Cerrar sesión
+              </button>
+            </li>
+          </>
+        ) : (
+          <>
       
-
-            <li>
-                <Link to='/'
-                onClick={() => {
-                    logout()
-                }}>
-                    Logout
-                    </Link>
-            </li>
-                </>
-            ) : (
-
-               <>
-               <li>
-               <Link to='/login'>Login</Link>
-           </li>
-           <li>
-               <Link to='/register'>Register</Link>
-           </li>
-               </>
-            )}
-        </ul>
-       </nav>
-    );
+          </>
+        )}
+      </ul>
+    </nav>
+  );
 }
-export default Navbar; 
+
+export default Navbar;

@@ -7,6 +7,8 @@ import {
   getTipoHorarioRequest,
   updateTipoHorarioRequest
 } from "../api/tipoHorario";
+import Swal from "sweetalert2";
+
 
 const TipoHorarioContext = createContext();
 
@@ -34,8 +36,10 @@ export function TipoHorarioProvider({ children }) {
     try {
       const res = await createTipoHorarioRequest(tipoHorario);
       console.log("Tipo de horario creado:", res.data);
+      Swal.fire("¡Éxito!", "Tipo de horario creado correctamente.", "success");
     } catch (error) {
       console.error("Error al crear tipo de horario:", error);
+      Swal.fire("Error", "Hubo un problema al crear el tipo de horario.", "error");
     }
   };
 
@@ -44,9 +48,11 @@ export function TipoHorarioProvider({ children }) {
       const res = await deleteTipoHorarioRequest(id);
       if (res.status === 204) {
         setTipoHorarios(tipoHorarios.filter((item) => item._id !== id));
+        Swal.fire("Eliminado", "Tipo de horario eliminado correctamente.", "success");
       }
     } catch (error) {
       console.error("Error al eliminar tipo de horario:", error);
+      Swal.fire("Error", "No se pudo eliminar el tipo de horario.", "error");
     }
   };
 
@@ -62,8 +68,11 @@ export function TipoHorarioProvider({ children }) {
   const updateTipoHorario = async (id, tipoHorario) => {
     try {
       await updateTipoHorarioRequest(id, tipoHorario);
+      Swal.fire("¡Actualizado!", "El tipo de horario fue actualizado correctamente.", "success");
+
     } catch (error) {
       console.error("Error al actualizar tipo de horario:", error);
+      Swal.fire("Error", "Hubo un problema al actualizar el tipo de horario.", "error");
     }
   };
 

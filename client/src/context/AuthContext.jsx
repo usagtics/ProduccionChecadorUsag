@@ -17,7 +17,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null); // Se corrigió la estructura de useState
+  const [user, setUser] = useState(null); 
   const [isAuthenticated, setisAuthenticated] = useState(false);
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await loginRequest(user);
       console.log(res);
-      // Almacena el objeto de usuario completo, incluyendo el rol
+   
       setUser(res.data);
       setisAuthenticated(true);
     } catch (error) {
