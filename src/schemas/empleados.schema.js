@@ -18,7 +18,7 @@ export const createEmployeeSchema = z.object({
 
   photo: z.string().url("Invalid URL for photo").optional().nullable(),
 
-  horarios: z.string().optional().nullable() // ← aquí lo agregas
+  horarios: z.string().optional().nullable() 
 
 });
 
@@ -28,6 +28,6 @@ export const updateEmployeeSchema = z.object({
   email: z.string().email("Invalid email address").optional(),
   role: z.enum(["admin", "employee"]).optional(),
   photo: z.string().url("Invalid URL for photo").optional().nullable(),
-  horarios: z.string().optional().nullable() // ← también aquí
+  horarios: z.string().optional().nullable() 
 
 });

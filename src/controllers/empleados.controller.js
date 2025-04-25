@@ -20,7 +20,7 @@ export const getEmployees = async (req, res) => {
   }
 };
 
-// Crear nuevo empleado
+
 export const createEmployee = async (req, res) => {
   try {
     const { name, email, role, tipoHorario } = req.body;
@@ -41,7 +41,6 @@ export const createEmployee = async (req, res) => {
 
     const savedEmployee = await newEmployee.save();
 
-    // Poblamos el tipoHorario para incluir la descripción en la respuesta
     const populatedEmployee = await Employee.findById(savedEmployee._id).populate('tipoHorario', 'descripcion');
 
     res.json(populatedEmployee);
@@ -51,7 +50,6 @@ export const createEmployee = async (req, res) => {
   }
 };
 
-// Obtener empleado específico
 export const getEmployee = async (req, res) => {
   try {
     const employee = await Employee.findById(req.params.id).populate('tipoHorario', 'descripcion');
@@ -62,7 +60,6 @@ export const getEmployee = async (req, res) => {
   }
 };
 
-// Eliminar empleado
 export const deleteEmployee = async (req, res) => {
   try {
     const employee = await Employee.findByIdAndDelete(req.params.id);
@@ -74,7 +71,6 @@ export const deleteEmployee = async (req, res) => {
   }
 };
 
-// Actualizar empleado
 export const updateEmployee = async (req, res) => {
   try {
     const { tipoHorario } = req.body;

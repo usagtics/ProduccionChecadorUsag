@@ -1,19 +1,26 @@
 import mongoose from 'mongoose';
 
-const TipoHorarioSchema = new mongoose.Schema({
+const tipoHorarioSchema = new mongoose.Schema({
   nombre: {
     type: String,
     required: true,
-    trim: true,
   },
-  descripcion: {
-    type: String,
-    trim: true,
+  hora_entrada: {
+    type: String, 
+    required: true,
   },
-  fechaCreacion: {
+  hora_salida: {
+    type: String, 
+    required: true,
+  },
+  tolerancia_min: {
+    type: Number,
+    default: 0,
+  },
+  created_at: {
     type: Date,
-    default: Date.now
-  }
+    default: Date.now,
+  },
 });
 
-export default mongoose.model('TipoHorario', TipoHorarioSchema);
+export default mongoose.model('TipoHorario', tipoHorarioSchema);

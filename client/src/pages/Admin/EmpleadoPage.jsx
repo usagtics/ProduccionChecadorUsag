@@ -4,20 +4,15 @@ import EmployeeCard from "../../components/EmpleadoCard";
 import MenuAdmin from "../../menu/menuAdmin";
 import AddIcon from "@mui/icons-material/Add";
 import { Link } from "react-router-dom";
-
 function EmployeePage() {
   const { getEmployees, employees } = useEmployees();
   const [searchTerm, setSearchTerm] = useState("");
-
   useEffect(() => {
-    getEmployees();
-  }, []);
-  
-
+    getEmployees(); // Trae a todos los empleados al cargar el componente
+  }, [getEmployees]);
   return (
     <div className="flex h-screen">
       <MenuAdmin />
-
       <div className="flex-1 p-6 bg-gray-100 overflow-y-auto">
         <div className="flex justify-center mb-4">
           <Link
@@ -28,7 +23,6 @@ function EmployeePage() {
             <span className="text-sm font-semibold tracking-wide">Agregar Empleado</span>
           </Link>
         </div>
-
         {/* Buscador */}
         <div className="mb-6 flex justify-end">
           <div className="relative w-full max-w-md">
@@ -56,12 +50,10 @@ function EmployeePage() {
             </span>
           </div>
         </div>
-
-      
-        <EmployeeCard searchTerm={searchTerm} />
+        {/* Muestra las tarjetas de empleados con las horas de entrada y salida */}
+        <EmployeeCard employees={employees} searchTerm={searchTerm} />
       </div>
     </div>
   );
 }
-
 export default EmployeePage;

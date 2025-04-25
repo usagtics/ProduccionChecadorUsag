@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTipoHorario } from "../../context/tipoHorarioContext"; 
 import MenuAdmin from "../../menu/menuAdmin"; 
+import { FaEdit, FaTrashAlt } from 'react-icons/fa';
+import Swal from "sweetalert2";
+
 const TipoHorarioPage = () => {
   const navigate = useNavigate();
 
@@ -15,16 +18,24 @@ const TipoHorarioPage = () => {
 
   const [formData, setFormData] = useState({
     nombre: "",
-    descripcion: "",
-    fechaCreacion: "",
+    hora_entrada: "",
+    hora_salida: "",
+    fechaCreacion: "", // Este valor será asignado automáticamente
   });
 
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
   useEffect(() => {
-    getTipoHorarios();
+    getTipoHorarios();  // Asegúrate de que esta función esté correctamente definida
+    console.log(tipoHorarios);  // Revisa si tipoHorarios está recibiendo los datos correctamente
   }, [getTipoHorarios]);
+  
+
+  const isValidTime = (time) => {
+    const regex = /^([01]?[0-9]|2[0-3]):([0-5]?[0-9])$/;
+    return regex.test(time);
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -32,19 +43,30 @@ const TipoHorarioPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.nombre || !formData.fechaCreacion) return;
-
+  
+    // Si la fecha de creación no se ha proporcionado, la generamos automáticamente
+    if (!formData.fechaCreacion) {
+      formData.fechaCreacion = new Date().toISOString();
+    }
+  
+    // Validar los demás campos como de costumbre
+    if (!formData.nombre || !formData.hora_entrada || !formData.hora_salida) {
+      return Swal.fire("Error", "Todos los campos son obligatorios", "error");
+    }
+  
+    // Enviar datos al backend
     if (editMode) {
-      await updateTipoHorario(editingId, formData); 
+      await updateTipoHorario(editingId, formData);
     } else {
       await createTipoHorario(formData);
     }
-
-    setFormData({ nombre: "", descripcion: "", fechaCreacion: "" });
+  
+    setFormData({ nombre: "", hora_entrada: "", hora_salida: "", fechaCreacion: "" });
     setEditMode(false);
     setEditingId(null);
     await getTipoHorarios();
   };
+  
 
   const handleDelete = async (id) => {
     await deleteTipoHorario(id);
@@ -53,9 +75,12 @@ const TipoHorarioPage = () => {
 
   const handleEdit = (horario) => {
     setFormData({
-      nombre: horario.nombre,
-      descripcion: horario.descripcion,
-      fechaCreacion: horario.fechaCreacion,
+      nombre: horario.nombre || "",
+      hora_entrada: horario.hora_entrada || "",
+      hora_salida: horario.hora_salida || "",
+      fechaCreacion: horario.fechaCreacion
+        ? horario.fechaCreacion.split("T")[0] // formateo a yyyy-mm-dd si viene como ISO
+        : new Date().toISOString().split("T")[0], // Si no tiene fecha, asignamos la actual
     });
     setEditMode(true);
     setEditingId(horario._id);
@@ -82,27 +107,42 @@ const TipoHorarioPage = () => {
           </div>
 
           <div>
-            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-700">Horario</label>
+            <label htmlFor="hora_entrada" className="block text-sm font-medium text-gray-700">Hora de Entrada (HH:mm)</label>
             <input
               type="text"
               className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-              id="descripcion"
-              name="descripcion"
-              value={formData.descripcion}
+              id="hora_entrada"
+              name="hora_entrada"
+              value={formData.hora_entrada}
               onChange={handleChange}
+              placeholder="Ej. 08:00"
+              required
             />
           </div>
 
           <div>
-            <label htmlFor="fechaCreacion" className="block text-sm font-medium text-gray-700">Fecha de creación</label>
+            <label htmlFor="hora_salida" className="block text-sm font-medium text-gray-700">Hora de Salida (HH:mm)</label>
+            <input
+              type="text"
+              className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+              id="hora_salida"
+              name="hora_salida"
+              value={formData.hora_salida}
+              onChange={handleChange}
+              placeholder="Ej. 18:00"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="fechaCreacion" className="block text-sm font-medium text-gray-700">Fecha de Creación</label>
             <input
               type="date"
               className="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
               id="fechaCreacion"
               name="fechaCreacion"
               value={formData.fechaCreacion}
-              onChange={handleChange}
-              required
+              readOnly 
             />
           </div>
 
@@ -115,7 +155,8 @@ const TipoHorarioPage = () => {
           <thead className="bg-gray-100">
             <tr>
               <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Nombre</th>
-              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Horario</th>
+              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Hora de Entrada</th>
+              <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Hora de Salida</th>
               <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Fecha de Creación</th>
               <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Acciones</th>
             </tr>
@@ -125,27 +166,31 @@ const TipoHorarioPage = () => {
               tipoHorarios.map((horario) => (
                 <tr key={horario._id} className="border-t border-gray-200">
                   <td className="px-4 py-2 text-sm text-gray-800">{horario.nombre}</td>
-                  <td className="px-4 py-2 text-sm text-gray-800">{horario.descripcion || "-"}</td>
-                  <td className="px-4 py-2 text-sm text-gray-800">{new Date(horario.fechaCreacion).toLocaleDateString()}</td>
+                  <td className="px-4 py-2 text-sm text-gray-800">{horario.hora_entrada}</td>
+                  <td className="px-4 py-2 text-sm text-gray-800">{horario.hora_salida}</td>
+                  <td className="px-4 py-2 text-sm text-gray-800">
+  {isNaN(new Date(horario.fechaCreacion)) ? 'Fecha no válida' : new Date(horario.fechaCreacion).toLocaleDateString()}
+</td>
+
                   <td className="px-4 py-2 text-sm">
                     <button
                       className="bg-green-600 text-white py-1 px-3 rounded-md hover:bg-green-700 mr-2"
                       onClick={() => handleEdit(horario)}
                     >
-                      Editar
+                      <FaEdit /> 
                     </button>
                     <button
                       className="bg-red-600 text-white py-1 px-3 rounded-md hover:bg-red-700"
                       onClick={() => handleDelete(horario._id)}
                     >
-                      Eliminar
+                      <FaTrashAlt /> 
                     </button>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="4" className="px-4 py-2 text-center text-sm text-gray-800">No hay tipos de horario registrados.</td>
+                <td colSpan="5" className="px-4 py-2 text-center text-sm text-gray-800">No hay tipos de horario registrados.</td>
               </tr>
             )}
           </tbody>
