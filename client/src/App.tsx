@@ -19,62 +19,58 @@ import { useAuth } from './context/AuthContext';
 import MenuAdmin from './menu/menuAdmin';
 import { TipoHorarioProvider } from './context/tipoHorarioContext'; 
 import TipoHorarioPage from './pages/Admin/tipoHorarioPage';
-
-
+import PlantelesPage from './pages/Admin/plantelesPage';
+import { PlantelesProvider } from "./context/plantelesContext";
 
 function App() {
   return (
-<AuthProvider>
-  <TaskProvider>
-    <EmployeeProvider>
-      <TipoHorarioProvider> {/* NUEVO */}
-        <BrowserRouter>
-          <AuthContent />
-          <Routes>
-            {/* públicas */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+    <AuthProvider>
+      <TaskProvider>
+        <EmployeeProvider>
+          <TipoHorarioProvider>
+            <PlantelesProvider> 
+              <BrowserRouter>
+                <AuthContent />
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/login" element={<LoginPage />} />
 
+                  <Route element={<ProtectedRoute />}>
+                    <Route path="/tasks" element={<TaskPage />} />
+                    <Route path="/add-task" element={<TasksFormPage />} />
+                    <Route path="/tasks/:id" element={<TasksFormPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
 
-            {/* protegidas */}
-            <Route element={<ProtectedRoute />}>
-              <Route path="/tasks" element={<TaskPage />} />
-              <Route path="/add-task" element={<TasksFormPage />} />
-              <Route path="/tasks/:id" element={<TasksFormPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/employees" element={<EmployeePage />} />
+                    <Route path="/add-employee" element={<EmployeesFormPage />} />
+                    <Route path="/employees/:id" element={<EmployeesFormPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
 
-              {/* admin */}
-              <Route path="/employees" element={<EmployeePage />} />
-              <Route path="/add-employee" element={<EmployeesFormPage />} />
-              <Route path="/employees/:id" element={<EmployeesFormPage />} />
+                    <Route path="/tipo-horarios" element={<TipoHorarioPage />} />
 
-              {/* tipo horario */}
-              <Route path="/tipo-horarios" element={<TipoHorarioPage/>} /> {/* NUEVO */}
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </TipoHorarioProvider>
-    </EmployeeProvider>
-  </TaskProvider>
-</AuthProvider>
-
-
+                    <Route path="/planteles" element={<PlantelesPage />} /> {/* NUEVO */}
+                  </Route>
+                </Routes>
+              </BrowserRouter>
+            </PlantelesProvider>
+          </TipoHorarioProvider>
+        </EmployeeProvider>
+      </TaskProvider>
+    </AuthProvider>
   );
 }
-
 
 function AuthContent() {
   const { user, isAuthenticated } = useAuth();
 
   return (
     <>
-    {isAuthenticated && user?.role === 'admin' ? (
-      <NavbarAdmin />
-    ) : (
-      <Navbar />
-    )}
-  </>
+      {isAuthenticated && user?.role === 'admin' ? (
+        <NavbarAdmin />
+      ) : (
+        <Navbar />
+      )}
+    </>
   );
 }
 

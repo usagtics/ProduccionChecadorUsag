@@ -8,7 +8,7 @@ function EmployeePage() {
   const { getEmployees, employees } = useEmployees();
   const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
-    getEmployees(); // Trae a todos los empleados al cargar el componente
+    getEmployees(); 
   }, [getEmployees]);
   return (
     <div className="flex h-screen">
@@ -23,7 +23,6 @@ function EmployeePage() {
             <span className="text-sm font-semibold tracking-wide">Agregar Empleado</span>
           </Link>
         </div>
-        {/* Buscador */}
         <div className="mb-6 flex justify-end">
           <div className="relative w-full max-w-md">
             <input
@@ -50,7 +49,6 @@ function EmployeePage() {
             </span>
           </div>
         </div>
-        {/* Muestra las tarjetas de empleados con las horas de entrada y salida */}
         <EmployeeCard employees={employees} searchTerm={searchTerm} />
       </div>
     </div>

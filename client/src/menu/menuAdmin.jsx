@@ -38,6 +38,14 @@ function MenuAdmin() {
           Tipos de Horario
         </Link>
 
+        <Link
+          to="/planteles"
+          className="flex items-center p-3 hover:bg-blue-400 rounded-md"
+        >
+          <HiTable className="mr-3 text-xl" />
+          Planteles
+        </Link>
+
       </div>
     </div>
   );

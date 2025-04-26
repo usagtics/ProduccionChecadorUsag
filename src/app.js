@@ -5,6 +5,7 @@ import authRoutes from "./routes/auth.routes.js"
 import taskRoutes from './routes/tasks.routes.js'
 import employeesRoutes from './routes/empleados.routes.js'
 import tipohorariosRoutes from './routes/tipohorarios.routes.js' 
+import plantelesRoutes from './routes/planteles.routes.js'
 import cors from "cors";
 
 const app = express()
@@ -22,5 +23,6 @@ app.use("/api", authRoutes);
 app.use("/api", taskRoutes);
 app.use("/api", employeesRoutes);
 app.use("/api/tipohorarios", tipohorariosRoutes); 
+app.use("/api", plantelesRoutes);
 
 export default app;

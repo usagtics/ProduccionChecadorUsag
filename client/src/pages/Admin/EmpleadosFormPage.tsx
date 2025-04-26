@@ -5,7 +5,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import MenuAdmin from "../../menu/menuAdmin";
 import axios from "axios";
 
-// Este archivo debe tener extensión .tsx
 interface TipoHorario {
   _id: string;
   nombre: string;
@@ -27,7 +26,6 @@ function EmployeesFormPage() {
   const navigate = useNavigate();
   const params = useParams();
 
-  // Asegúrate de que el estado tiposHorario tenga el tipo correcto
   const [tiposHorario, setTiposHorario] = useState<TipoHorario[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,15 +39,12 @@ function EmployeesFormPage() {
       }
     };
 
-    // Cargar los tipos de horario
     fetchTiposHorario();
 
-    // Cargar los datos del empleado si hay un ID en los parámetros
     if (params.id) {
       const fetchEmployee = async () => {
         try {
           const employeeData = await getEmployee(params.id);
-          // Llenar los valores del formulario con los datos del empleado
           reset({
             name: employeeData.name,
             email: employeeData.email,

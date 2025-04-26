@@ -38,7 +38,7 @@ export function EmployeeProvider({ children }) {
 
   useEffect(() => {
     getEmployees();
-    fetchTiposHorario(); // Carga los tipos de horario al cargar el provider
+    fetchTiposHorario(); 
   }, [getEmployees, fetchTiposHorario]);
 
   const createEmployee = async (employee) => {
@@ -131,7 +131,7 @@ export function EmployeeProvider({ children }) {
     <EmployeeContext.Provider
       value={{
         employees,
-        tiposHorario, // Proporcionamos los tipos de horario en el contexto
+        tiposHorario, 
         currentEmployee,
         createEmployee,
         getEmployees,
