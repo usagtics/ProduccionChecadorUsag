@@ -21,6 +21,8 @@ import { TipoHorarioProvider } from './context/tipoHorarioContext';
 import TipoHorarioPage from './pages/Admin/tipoHorarioPage';
 import PlantelesPage from './pages/Admin/plantelesPage';
 import { PlantelesProvider } from "./context/plantelesContext";
+import ChecadaPage from './pages/ChecadasPage';
+import { ChecadasProvider } from './context/checadasContext';  // Importamos el ChecadasProvider
 
 function App() {
   return (
@@ -28,30 +30,33 @@ function App() {
       <TaskProvider>
         <EmployeeProvider>
           <TipoHorarioProvider>
-            <PlantelesProvider> 
-              <BrowserRouter>
-                <AuthContent />
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/login" element={<LoginPage />} />
+            <PlantelesProvider>
+              <ChecadasProvider> {/* Añadimos el ChecadasProvider aquí */}
+                <BrowserRouter>
+                  <AuthContent />
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/login" element={<LoginPage />} />
 
-                  <Route element={<ProtectedRoute />}>
-                    <Route path="/tasks" element={<TaskPage />} />
-                    <Route path="/add-task" element={<TasksFormPage />} />
-                    <Route path="/tasks/:id" element={<TasksFormPage />} />
-                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route element={<ProtectedRoute />}>
+                      <Route path="/tasks" element={<TaskPage />} />
+                      <Route path="/add-task" element={<TasksFormPage />} />
+                      <Route path="/tasks/:id" element={<TasksFormPage />} />
+                      <Route path="/profile" element={<ProfilePage />} />
+                      <Route path="/checadas" element={<ChecadaPage />} />
 
-                    <Route path="/employees" element={<EmployeePage />} />
-                    <Route path="/add-employee" element={<EmployeesFormPage />} />
-                    <Route path="/employees/:id" element={<EmployeesFormPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
+                      <Route path="/employees" element={<EmployeePage />} />
+                      <Route path="/add-employee" element={<EmployeesFormPage />} />
+                      <Route path="/employees/:id" element={<EmployeesFormPage />} />
+                      <Route path="/register" element={<RegisterPage />} />
 
-                    <Route path="/tipo-horarios" element={<TipoHorarioPage />} />
+                      <Route path="/tipo-horarios" element={<TipoHorarioPage />} />
 
-                    <Route path="/planteles" element={<PlantelesPage />} /> {/* NUEVO */}
-                  </Route>
-                </Routes>
-              </BrowserRouter>
+                      <Route path="/planteles" element={<PlantelesPage />} />
+                    </Route>
+                  </Routes>
+                </BrowserRouter>
+              </ChecadasProvider> {/* Cerramos el ChecadasProvider */}
             </PlantelesProvider>
           </TipoHorarioProvider>
         </EmployeeProvider>

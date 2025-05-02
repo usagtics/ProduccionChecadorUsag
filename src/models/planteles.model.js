@@ -25,6 +25,14 @@ const plantelSchema = new mongoose.Schema({
     default: true,
     required: true,
   },
+  latitud: {
+    type: Number,
+    required: true,
+  },
+  longitud: {
+    type: Number,
+    required: true,
+  },
 }, {
   timestamps: true,
 });

@@ -12,12 +12,21 @@ export const getPlanteles = async (req, res) => {
 
 export const createPlantel = async (req, res) => {
   try {
-    const { nombre, direccion, activo } = req.body;
+    const { nombre, direccion, ciudad, estado, activo, latitud, longitud } = req.body;
+
+    // Verificar que las coordenadas son válidas
+    if (isNaN(latitud) || isNaN(longitud)) {
+      return res.status(400).json({ message: "Las coordenadas de latitud y longitud son inválidas." });
+    }
 
     const newPlantel = new Plantel({
       nombre,
       direccion,
-      activo
+      ciudad,
+      estado,
+      activo,
+      latitud,
+      longitud
     });
 
     const savedPlantel = await newPlantel.save();
@@ -27,6 +36,7 @@ export const createPlantel = async (req, res) => {
     return res.status(500).json({ message: "Error al crear el plantel", error: error.message });
   }
 };
+
 
 export const getPlantel = async (req, res) => {
   try {

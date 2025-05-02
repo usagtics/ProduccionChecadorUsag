@@ -7,6 +7,8 @@ import employeesRoutes from './routes/empleados.routes.js'
 import tipohorariosRoutes from './routes/tipohorarios.routes.js' 
 import plantelesRoutes from './routes/planteles.routes.js'
 import cors from "cors";
+import checadaRoutes from "./routes/checadas.routes.js";
+
 
 const app = express()
 
@@ -24,5 +26,7 @@ app.use("/api", taskRoutes);
 app.use("/api", employeesRoutes);
 app.use("/api/tipohorarios", tipohorariosRoutes); 
 app.use("/api", plantelesRoutes);
+app.use("/api", checadaRoutes);
+
 
 export default app;
