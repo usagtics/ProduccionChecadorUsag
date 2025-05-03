@@ -9,10 +9,10 @@ import {
 
 const router = Router();
 
-router.get('/', getTipoHorarios); // GET /api/tipohorarios
-router.post('/', createTipoHorario); // POST /api/tipohorarios
-router.get('/:id', getTipoHorario); // GET /api/tipohorarios/:id
-router.delete('/:id', deleteTipoHorario); // DELETE /api/tipohorarios/:id
-router.put('/:id', updateTipoHorario); // PUT /api/tipohorarios/:id
+router.get('/', getTipoHorarios); 
+router.post('/', createTipoHorario); 
+router.get('/:id', getTipoHorario); 
+router.delete('/:id', deleteTipoHorario); 
+router.put('/:id', updateTipoHorario); 
 
 export default router;

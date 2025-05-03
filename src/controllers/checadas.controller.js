@@ -1,44 +1,39 @@
-import Employee from "../models/empleados.model.js";  // Verifica esta importación
-import { Checada } from "../models/checadas.model.js";  // Asegúrate de importar correctamente el modelo
+import { Checada } from "../models/checadas.model.js";  
 import Plantel from "../models/planteles.model.js";
 import { getDistance } from "geolib";
 import dayjs from "dayjs";
-// Función para registrar una checada
+
 export const registrarChecada = async (req, res) => {
   try {
-    const { empleadoId, tipo, latitud, longitud, plantelId } = req.body;
+    const { latitud, longitud, plantelId } = req.body;
+    const empleadoId = req.user.id;
 
-    // Validar los campos obligatorios
-    if (
-      !empleadoId ||
-      !tipo ||
-      typeof latitud !== "number" ||
-      typeof longitud !== "number" ||
-      !plantelId
-    ) {
-      return res.status(400).json({ message: "Todos los campos son obligatorios" });
+    if (req.user.role !== "employee") {
+      return res.status(403).json({ message: "Solo los empleados pueden registrar checadas." });
     }
 
-    // Buscar el plantel por ID
+    if (
+      !latitud || !longitud || !plantelId ||
+      typeof latitud !== "number" || typeof longitud !== "number"
+    ) {
+      return res.status(400).json({ message: "Todos los campos son obligatorios y deben ser válidos." });
+    }
+
     const plantel = await Plantel.findById(plantelId);
     if (!plantel) {
       return res.status(400).json({ message: "Plantel no encontrado." });
     }
 
-    // Verificar que las coordenadas del plantel y el empleado sean válidas
-    if (isNaN(latitud) || isNaN(longitud) || isNaN(plantel.latitud) || isNaN(plantel.longitud)) {
-      return res.status(400).json({ message: "Coordenadas inválidas." });
+    if (isNaN(plantel.latitud) || isNaN(plantel.longitud)) {
+      return res.status(400).json({ message: "Coordenadas del plantel inválidas." });
     }
 
-    // Calcular la distancia entre el empleado y el plantel
     const distancia = getDistance(
       { latitude: latitud, longitude: longitud },
       { latitude: plantel.latitud, longitude: plantel.longitud }
     );
 
-    const RANGO_MAX_METROS = 12;  // Rango máximo de distancia permitido (100 metros)
-
-    // Si la distancia es mayor al rango máximo permitido, devolver error
+    const RANGO_MAX_METROS = 12;
     if (distancia > RANGO_MAX_METROS) {
       return res.status(400).json({
         message: "El empleado está fuera del alcance del plantel.",
@@ -46,37 +41,48 @@ export const registrarChecada = async (req, res) => {
       });
     }
 
-    // Establecer la hora límite para la entrada (ejemplo: 9:00 AM)
-    const horaLimite = dayjs().set("hour", 9).set("minute", 0).set("second", 0).set("millisecond", 0);
-    const tarde = dayjs().isAfter(horaLimite);  // Determina si está tarde
+    const hoy = dayjs();
+    const horaLimite = hoy.set("hour", 9).set("minute", 0).set("second", 0).set("millisecond", 0);
+    const tarde = hoy.isAfter(horaLimite);
 
-    // Verificar si ya existe una entrada registrada para el empleado en el día actual
     const existeEntradaHoy = await Checada.findOne({
       empleado: empleadoId,
-      tipo: "entrada",  // Solo verificar entradas
+      tipo: "entrada",
       hora: {
-        $gte: dayjs().startOf("day").toDate(),  // Compara desde el inicio del día
-        $lt: dayjs().endOf("day").toDate(),  // Hasta el final del día
+        $gte: hoy.startOf("day").toDate(),
+        $lt: hoy.endOf("day").toDate(),
       },
     });
 
-    if (existeEntradaHoy) {
-      return res.status(400).json({ message: "El empleado ya registró su entrada hoy." });
+    const tipo = existeEntradaHoy ? "salida" : "entrada";
+
+    if (tipo === "salida") {
+      const existeSalida = await Checada.findOne({
+        empleado: empleadoId,
+        tipo: "salida",
+        hora: {
+          $gte: hoy.startOf("day").toDate(),
+          $lt: hoy.endOf("day").toDate(),
+        },
+      });
+
+      if (existeSalida) {
+        return res.status(400).json({ message: "Ya registraste entrada y salida hoy." });
+      }
     }
 
-    // Crear la nueva checada
     const nuevaChecada = await Checada.create({
       empleado: empleadoId,
       tipo,
       latitud,
       longitud,
       plantel: plantelId,
-      tarde,
-      hora: dayjs().toDate(),
+      tarde: tipo === "entrada" ? tarde : false,
+      hora: hoy.toDate(),
     });
 
     return res.status(201).json({
-      message: "Checada registrada exitosamente",
+      message: `Checada de ${tipo} registrada exitosamente`,
       checada: nuevaChecada,
     });
 
@@ -85,10 +91,11 @@ export const registrarChecada = async (req, res) => {
     res.status(500).json({ message: "Error al registrar checada", error: error.message });
   }
 };
+
 export const listarChecadas = async (req, res) => {
   const { id } = req.params;
   try {
-    const checadas = await Checada.find({ empleadoId: id });  // Ajusta según tu modelo
+    const checadas = await Checada.find({ empleado: id }).sort({ hora: -1 }); // ordenadas por fecha
     res.json(checadas);
   } catch (error) {
     res.status(500).json({ message: "Error al obtener checadas" });

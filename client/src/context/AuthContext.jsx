@@ -5,9 +5,7 @@ import {
   verityTokenRequest,
 } from "../api/auth.js";
 import Cookies from "js-cookie";
-
 export const AuthContext = createContext();
-
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -15,30 +13,38 @@ export const useAuth = () => {
   }
   return context;
 };
-
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null); 
   const [isAuthenticated, setisAuthenticated] = useState(false);
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const signup = async (user) => {
     try {
       const res = await registerRequest(user);
       console.log(res.data);
-      setUser(res.data);
+      setUser({
+        id: res.data._id,
+        name: res.data.name,
+        email: res.data.email,
+        role: res.data.role,
+        tipoHorario: res.data.tipoHorario,
+      });
       setisAuthenticated(true);
     } catch (error) {
       setErrors(error.response.data);
     }
   };
-
   const signin = async (user) => {
     try {
       const res = await loginRequest(user);
       console.log(res);
-   
-      setUser(res.data);
+      setUser({
+        id: res.data._id,
+        name: res.data.name,
+        email: res.data.email,
+        role: res.data.role,
+        tipoHorario: res.data.tipoHorario,
+      });
       setisAuthenticated(true);
     } catch (error) {
       if (Array.isArray(error.response.data)) {
@@ -53,7 +59,6 @@ export const AuthProvider = ({ children }) => {
     setisAuthenticated(false);
     setUser(null);
   }
-
   useEffect(() => {
     if (errors.length > 0) {
       const timer = setTimeout(() => {
@@ -62,7 +67,6 @@ export const AuthProvider = ({ children }) => {
       return () => clearTimeout(timer);
     }
   }, [errors]);
-
   useEffect(() => {
     async function checkLogin() {
       const cookies = Cookies.get();
@@ -78,9 +82,14 @@ export const AuthProvider = ({ children }) => {
           setLoading(false);
           return;
         }
-
+        setUser({
+          id: res.data._id,
+          name: res.data.name,
+          email: res.data.email,
+          role: res.data.role,
+          tipoHorario: res.data.tipoHorario,
+        });
         setisAuthenticated(true);
-        setUser(res.data);
         setLoading(false);
       } catch (error) {
         setisAuthenticated(false);
@@ -90,7 +99,6 @@ export const AuthProvider = ({ children }) => {
     }
     checkLogin();
   }, []);
-
   return (
     <AuthContext.Provider
       value={{

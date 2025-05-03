@@ -1,10 +1,10 @@
 // routes/checadas.routes.js
 import express from "express";
-import { registrarChecada, listarChecadas } from "../controllers/checadas.controller.js"; // Asegúrate de que ambos estén correctamente importados
+import { registrarChecada, listarChecadas } from "../controllers/checadas.controller.js"; 
 
 const router = express.Router();
 
 router.post("/checadas", registrarChecada);
-router.get("/checadas/:id", listarChecadas);  // Nuevo endpoint para obtener checadas por empleado
+router.get("/checadas/:id", listarChecadas);  
 
 export default router;

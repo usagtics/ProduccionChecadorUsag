@@ -14,7 +14,6 @@ export const createPlantel = async (req, res) => {
   try {
     const { nombre, direccion, ciudad, estado, activo, latitud, longitud } = req.body;
 
-    // Verificar que las coordenadas son válidas
     if (isNaN(latitud) || isNaN(longitud)) {
       return res.status(400).json({ message: "Las coordenadas de latitud y longitud son inválidas." });
     }

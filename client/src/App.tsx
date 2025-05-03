@@ -22,8 +22,7 @@ import TipoHorarioPage from './pages/Admin/tipoHorarioPage';
 import PlantelesPage from './pages/Admin/plantelesPage';
 import { PlantelesProvider } from "./context/plantelesContext";
 import ChecadaPage from './pages/ChecadasPage';
-import { ChecadasProvider } from './context/checadasContext';  // Importamos el ChecadasProvider
-
+import { ChecadasProvider } from './context/checadasContext'; 
 function App() {
   return (
     <AuthProvider>
@@ -31,7 +30,7 @@ function App() {
         <EmployeeProvider>
           <TipoHorarioProvider>
             <PlantelesProvider>
-              <ChecadasProvider> {/* Añadimos el ChecadasProvider aquí */}
+              <ChecadasProvider> 
                 <BrowserRouter>
                   <AuthContent />
                   <Routes>
@@ -56,7 +55,7 @@ function App() {
                     </Route>
                   </Routes>
                 </BrowserRouter>
-              </ChecadasProvider> {/* Cerramos el ChecadasProvider */}
+              </ChecadasProvider> 
             </PlantelesProvider>
           </TipoHorarioProvider>
         </EmployeeProvider>

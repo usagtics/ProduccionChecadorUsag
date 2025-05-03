@@ -4,24 +4,25 @@ import mongoose from 'mongoose';
 const checadaSchema = new mongoose.Schema({
   empleado: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Employee',  // Asegúrate de que 'Empleado' esté definido correctamente
+    ref: 'Employee',
     required: true,
   },
   tipo: {
     type: String,
+    enum: ['entrada', 'salida'], 
     required: true,
   },
   latitud: {
-    type: Number,  // Cambiado de String a Number
+    type: Number,
     required: true,
   },
   longitud: {
-    type: Number,  // Cambiado de String a Number
+    type: Number,
     required: true,
   },
   plantel: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Plantel',  // Asegúrate de que 'Plantel' esté definido correctamente
+    ref: 'Plantel',
     required: true,
   },
   tarde: {

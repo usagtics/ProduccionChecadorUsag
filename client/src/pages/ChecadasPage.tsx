@@ -13,14 +13,8 @@ interface Checada {
 }
 
 const ChecadaPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
   const empleadoId = user?._id;
-
-  // Depurar para asegurarse que el empleadoId se obtiene correctamente
-  useEffect(() => {
-    console.log("Empleado autenticado:", user); // Muestra el objeto de usuario completo
-    console.log("ID del empleado:", empleadoId); // Muestra solo el _id del empleado
-  }, [user]);
 
   const {
     checadas,
@@ -29,6 +23,7 @@ const ChecadaPage: React.FC = () => {
     registrarChecada,
     obtenerChecadasEmpleado,
   } = useChecadas();
+
   const { latitude, longitude, error: geoError } = useGeolocation();
   const { planteles, getPlanteles } = usePlanteles();
 
@@ -36,14 +31,19 @@ const ChecadaPage: React.FC = () => {
   const [selectedPlantel, setSelectedPlantel] = useState("");
 
   useEffect(() => {
-    if (empleadoId) {
-      obtenerChecadasEmpleado(empleadoId); // Cargar las checadas del empleado
-    }
-  }, [empleadoId]);
+    getPlanteles(); 
+  }, []);
 
   useEffect(() => {
-    getPlanteles(); // Cargar los planteles disponibles
-  }, []);
+    console.log("authLoading:", authLoading);
+    console.log("isAuthenticated:", isAuthenticated);
+    console.log("empleadoId:", empleadoId);
+  
+    if (!authLoading && isAuthenticated && empleadoId) {
+      obtenerChecadasEmpleado(empleadoId);
+    }
+  }, [authLoading, isAuthenticated, empleadoId]);
+  
 
   const handleRegistrarChecada = async () => {
     if (!latitude || !longitude) {
@@ -52,7 +52,9 @@ const ChecadaPage: React.FC = () => {
     }
 
     if (!empleadoId) {
-      alert("No se pudo obtener el ID del empleado.");
+      alert(
+        "No se pudo obtener el ID del empleado. Asegúrate de estar autenticado."
+      );
       return;
     }
 
@@ -69,11 +71,12 @@ const ChecadaPage: React.FC = () => {
       plantelId: selectedPlantel,
     };
 
-    console.log("Datos enviados:", data); // ✅ Verifica que los datos estén correctos
+    console.log("Datos enviados:", data);
 
     try {
       await registrarChecada(data);
       alert("Checada registrada exitosamente.");
+      obtenerChecadasEmpleado(empleadoId); 
     } catch (err) {
       alert(error || "Ocurrió un error al registrar la checada.");
     }
@@ -83,7 +86,6 @@ const ChecadaPage: React.FC = () => {
     <div className="p-4">
       <h1 className="text-xl font-bold mb-4">Checadas del Empleado</h1>
 
-      {/* Selector de tipo */}
       <select
         value={tipoChecada}
         onChange={(e) => setTipoChecada(e.target.value)}
@@ -93,7 +95,6 @@ const ChecadaPage: React.FC = () => {
         <option value="salida">Salida</option>
       </select>
 
-      {/* Selector de plantel */}
       <select
         value={selectedPlantel}
         onChange={(e) => setSelectedPlantel(e.target.value)}
@@ -111,7 +112,7 @@ const ChecadaPage: React.FC = () => {
 
       <button
         onClick={handleRegistrarChecada}
-        disabled={loading}
+        disabled={loading || !latitude || !longitude || !selectedPlantel}
         className="bg-blue-500 text-white px-4 py-2 rounded-lg disabled:bg-gray-400"
       >
         {loading ? "Registrando..." : "Checar"}
@@ -135,7 +136,9 @@ const ChecadaPage: React.FC = () => {
           <tbody>
             {checadas.map((checada: Checada) => (
               <tr key={checada._id}>
-                <td className="px-4 py-2 border">{new Date(checada.hora).toLocaleString()}</td>
+                <td className="px-4 py-2 border">
+                  {new Date(checada.hora).toLocaleString()}
+                </td>
                 <td className="px-4 py-2 border">{checada.tipo}</td>
                 <td className="px-4 py-2 border">
                   {checada.latitud}, {checada.longitud}

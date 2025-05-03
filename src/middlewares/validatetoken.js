@@ -9,9 +9,12 @@ export const authRequired = async (req, res, next) => {
   }
 
   try {
-    const user = await jwt.verify(token, TOKEN_SECRET);
-    req.user = user;
-    next();
+    const user = jwt.verify(token, TOKEN_SECRET);
+    req.user = user;  
+    
+    console.log('Empleado ID:', req.user.empleadoId);
+
+    next();  
   } catch (err) {
     return res.status(403).json({ message: "Invalid token" });
   }

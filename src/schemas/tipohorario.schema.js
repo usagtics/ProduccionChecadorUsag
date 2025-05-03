@@ -24,9 +24,7 @@ export const createTipoHorarioSchema = z.object({
 
   tolerancia_min: z.number().int().min(0).optional(),
 
-  // Establecer la fecha de creación como un valor por defecto
   fechaCreacion: z.coerce.date().default(() => new Date()).optional(),
 });
 
-// Actualización de datos de tipo horario
 export const updateTipoHorarioSchema = createTipoHorarioSchema.partial();
