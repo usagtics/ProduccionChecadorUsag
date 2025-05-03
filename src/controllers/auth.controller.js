@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { createAccessToken } from '../libs/jwt.js';
 import jwt from 'jsonwebtoken';
 import { TOKEN_SECRET } from '../config.js';
-import Employee from '../models/empleados.model.js';  // Asegúrate de que esto esté aquí
+import Employee from '../models/empleados.model.js';  
 
 export const register = async (req, res) => {
   const { email, password, username, role } = req.body;
@@ -23,12 +23,9 @@ export const register = async (req, res) => {
 
     const userSaved = await newUser.save();
 
-    // 👇 Asociar si el rol es employee
     if (role === "client") {
-      // Verificar si ya existe un empleado con este email
       let empleado = await Employee.findOne({ email });
 
-      // Si no existe, lo crea
       if (!empleado) {
         empleado = await Employee.create({
           name: username,
@@ -37,7 +34,6 @@ export const register = async (req, res) => {
         });
       }
 
-      // Asociar empleadoId al usuario
       userSaved.empleadoId = empleado._id;
       await userSaved.save();
     }
@@ -60,7 +56,6 @@ export const register = async (req, res) => {
   }
 };
 
-
 export const login = async (req, res) => {
   const { email, password } = req.body;
 
@@ -72,15 +67,13 @@ export const login = async (req, res) => {
     const isMatch = await bcrypt.compare(password, userFound.password);
     if (!isMatch) return res.status(400).json({ message: "Incorrect password" });
 
-    // 🔍 Buscar el empleado usando el empleadoId del User
     const empleado = await Employee.findById(userFound.empleadoId);
     if (!empleado) return res.status(404).json({ message: "Empleado no vinculado a este usuario" });
 
-    // 🔐 Crear el token incluyendo el empleadoId
     const token = await createAccessToken({
       id: userFound._id,
-      role: userFound.role,
-      empleadoId: empleado._id, // ✅ Esto es clave
+      role: empleado.role, // ✅ Usamos el rol del empleado
+      empleadoId: empleado._id,
     });
 
     res.cookie("token", token);
@@ -88,8 +81,8 @@ export const login = async (req, res) => {
       id: userFound._id,
       username: userFound.username,
       email: userFound.email,
-      role: userFound.role,
-      empleadoId: empleado._id, // ✅ Devolver también al frontend
+      role: empleado.role, // ✅ Mostramos el rol del empleado
+      empleadoId: empleado._id,
       createdAt: userFound.createdAt,
       updatedAt: userFound.updatedAt,
     });
@@ -99,7 +92,6 @@ export const login = async (req, res) => {
   }
 };
 
-
 export const logout = (req, res) => {
   res.cookie('token', "", {
     expires: new Date(0)
@@ -108,16 +100,18 @@ export const logout = (req, res) => {
 };
 
 export const profile = async (req, res) => {
-  const userFound = await User.findById(req.user.id); // Usamos req.user.id (empleadoId)
-
+  const userFound = await User.findById(req.user.id);
   if (!userFound) return res.status(400).json({ message: "User not found" });
+
+  const empleado = await Employee.findById(userFound.empleadoId);
+  if (!empleado) return res.status(404).json({ message: "Empleado no vinculado" });
 
   return res.json({
     id: userFound._id,
     username: userFound.username,
     email: userFound.email,
-    role: userFound.role, // ✅ Agregado en respuesta
-    empleadoId: userFound.empleadoId, // ✅ AGREGA ESTO
+    role: empleado.role, // ✅ Usamos rol del empleado también aquí
+    empleadoId: userFound.empleadoId,
     createdAt: userFound.createdAt,
     updatedAt: userFound.updatedAt,
   });
@@ -134,12 +128,19 @@ export const verifyToken = async (req, res) => {
     const userFound = await User.findById(user.id);
     if (!userFound) return res.status(401).json({ message: "Unauthorized" });
 
+    const empleado = await Employee.findById(userFound.empleadoId);
+    if (!empleado) return res.status(404).json({ message: "Empleado no vinculado" });
+
+    if (empleado.role !== 'admin') {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
     return res.json({
       id: userFound._id,
       username: userFound.username,
       email: userFound.email,
-      role: userFound.role, 
-      empleadoId: userFound.empleadoId, 
+      role: empleado.role,
+      empleadoId: userFound.empleadoId,
     });
   });
 };
@@ -151,13 +152,13 @@ export const asociarUsuariosConEmpleados = async (req, res) => {
     const resultados = [];
 
     for (const usuario of usuarios) {
-      const empleado = await Employee.findOne({ email: usuario.email }); 
+      const empleado = await Employee.findOne({ email: usuario.email });
 
       if (empleado) {
         usuario.empleadoId = empleado._id;
 
-        if (usuario.role !== "employee") { 
-          usuario.role = "employee"; 
+        if (usuario.role !== "employee") {
+          usuario.role = "employee";
         }
 
         await usuario.save();
@@ -172,5 +173,3 @@ export const asociarUsuariosConEmpleados = async (req, res) => {
     res.status(500).json({ mensaje: "Error al asociar usuarios con empleados", error: error.message });
   }
 };
-
-

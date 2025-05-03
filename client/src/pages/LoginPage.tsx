@@ -27,13 +27,12 @@ function LoginPage() {
   useEffect(() => {
     if (isAuthenticated && user) {
       if (user.role === "admin") {
-        navigate("/employees");
-      } else if (user.role === "employee") {
-        navigate("/tasks");
+        navigate("/employees");  
+      } else {
+        navigate("/tasks");  
       }
     }
   }, [isAuthenticated, user, navigate]);
-  
 
   return (
     <div className="relative flex h-screen items-center justify-center bg-gradient-to-br from-blue-300 via-blue-500 to-blue-700 overflow-hidden">

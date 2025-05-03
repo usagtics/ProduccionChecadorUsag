@@ -37,14 +37,16 @@ export const AuthProvider = ({ children }) => {
   const signin = async (user) => {
     try {
       const res = await loginRequest(user);
-      console.log(res);
+      console.log("Respuesta del backend:", res.data); // Verifica aquí que el rol esté presente
+  
       setUser({
-        id: res.data._id,
-        name: res.data.name,
+        id: res.data.id, // <-- Cambiado
+        name: res.data.username, // <-- Cambiado
         email: res.data.email,
-        role: res.data.role,
+        role: res.data.role, // <-- Verifica si esto realmente viene
         tipoHorario: res.data.tipoHorario,
       });
+  
       setisAuthenticated(true);
     } catch (error) {
       if (Array.isArray(error.response.data)) {
