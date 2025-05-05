@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useChecadas } from "../context/checadasContext";
 import { useGeolocation } from "../hooks/useGeolocation";
 import { usePlanteles } from "../context/plantelesContext";
+import { MapPin, Clock, LogIn, LogOut } from "lucide-react";
 
 interface Checada {
   _id: string;
@@ -14,7 +15,7 @@ interface Checada {
 
 const ChecadaPage: React.FC = () => {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
-  const empleadoId = user?._id;
+  const empleadoId = user?.empleadoId;
 
   const {
     checadas,
@@ -31,19 +32,14 @@ const ChecadaPage: React.FC = () => {
   const [selectedPlantel, setSelectedPlantel] = useState("");
 
   useEffect(() => {
-    getPlanteles(); 
+    getPlanteles();
   }, []);
 
   useEffect(() => {
-    console.log("authLoading:", authLoading);
-    console.log("isAuthenticated:", isAuthenticated);
-    console.log("empleadoId:", empleadoId);
-  
     if (!authLoading && isAuthenticated && empleadoId) {
       obtenerChecadasEmpleado(empleadoId);
     }
   }, [authLoading, isAuthenticated, empleadoId]);
-  
 
   const handleRegistrarChecada = async () => {
     if (!latitude || !longitude) {
@@ -52,14 +48,12 @@ const ChecadaPage: React.FC = () => {
     }
 
     if (!empleadoId) {
-      alert(
-        "No se pudo obtener el ID del empleado. Asegúrate de estar autenticado."
-      );
+      alert("No se pudo obtener el ID del empleado.");
       return;
     }
 
     if (!selectedPlantel) {
-      alert("Selecciona un plantel antes de registrar la checada.");
+      alert("Selecciona un plantel antes de checar.");
       return;
     }
 
@@ -71,83 +65,106 @@ const ChecadaPage: React.FC = () => {
       plantelId: selectedPlantel,
     };
 
-    console.log("Datos enviados:", data);
-
     try {
       await registrarChecada(data);
       alert("Checada registrada exitosamente.");
-      obtenerChecadasEmpleado(empleadoId); 
+      obtenerChecadasEmpleado(empleadoId);
     } catch (err) {
       alert(error || "Ocurrió un error al registrar la checada.");
     }
   };
 
   return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold mb-4">Checadas del Empleado</h1>
+    <div className="max-w-5xl mx-auto px-6 py-10">
+      <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">
+        Registro de Checadas
+      </h1>
 
-      <select
-        value={tipoChecada}
-        onChange={(e) => setTipoChecada(e.target.value)}
-        className="mb-4 p-2 border rounded"
-      >
-        <option value="entrada">Entrada</option>
-        <option value="salida">Salida</option>
-      </select>
+      <div className="bg-white shadow-lg rounded-xl p-6 mb-10">
+        <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
+          <div className="w-full sm:w-1/3">
+            <label className="text-sm font-medium text-gray-600 flex items-center gap-2 mb-1">
+              <Clock className="w-4 h-4" /> Tipo de Checada
+            </label>
+            <select
+              value={tipoChecada}
+              onChange={(e) => setTipoChecada(e.target.value)}
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="entrada">Entrada</option>
+              <option value="salida">Salida</option>
+            </select>
+          </div>
 
-      <select
-        value={selectedPlantel}
-        onChange={(e) => setSelectedPlantel(e.target.value)}
-        className="mb-4 ml-4 p-2 border rounded"
-      >
-        <option value="">Selecciona un plantel</option>
-        {planteles.map((plantel: any) => (
-          <option key={plantel._id} value={plantel._id}>
-            {plantel.nombre}
-          </option>
-        ))}
-      </select>
+          <div className="w-full sm:w-1/3">
+            <label className="text-sm font-medium text-gray-600 flex items-center gap-2 mb-1">
+              <MapPin className="w-4 h-4" /> Selecciona un Plantel
+            </label>
+            <select
+              value={selectedPlantel}
+              onChange={(e) => setSelectedPlantel(e.target.value)}
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Selecciona un plantel</option>
+              {planteles.map((plantel: any) => (
+                <option key={plantel._id} value={plantel._id}>
+                  {plantel.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      <br />
+          <button
+            onClick={handleRegistrarChecada}
+            disabled={loading || !latitude || !longitude || !selectedPlantel}
+            className={`flex items-center gap-2 px-6 py-2 mt-4 sm:mt-7 sm:w-auto w-full rounded-md text-white transition ${
+              loading
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-blue-600 hover:bg-blue-700"
+            }`}
+          >
+            {tipoChecada === "entrada" ? <LogIn className="w-4 h-4" /> : <LogOut className="w-4 h-4" />}
+            {loading ? "Registrando..." : "Checar"}
+          </button>
+        </div>
 
-      <button
-        onClick={handleRegistrarChecada}
-        disabled={loading || !latitude || !longitude || !selectedPlantel}
-        className="bg-blue-500 text-white px-4 py-2 rounded-lg disabled:bg-gray-400"
-      >
-        {loading ? "Registrando..." : "Checar"}
-      </button>
+        {(geoError || error) && (
+          <div className="text-red-600 font-medium mt-2">{geoError || error}</div>
+        )}
+      </div>
 
-      {geoError && <p className="text-red-500 mt-2">{geoError}</p>}
-      {error && <p className="text-red-500 mt-2">{error}</p>}
+      <div className="bg-white shadow-md rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-gray-800">Historial de Checadas</h2>
 
-      <h2 className="mt-6 text-lg font-semibold">Historial de Checadas</h2>
-      {checadas.length === 0 ? (
-        <p>No hay checadas registradas.</p>
-      ) : (
-        <table className="min-w-full mt-4 table-auto">
-          <thead>
-            <tr>
-              <th className="px-4 py-2 border">Fecha</th>
-              <th className="px-4 py-2 border">Tipo</th>
-              <th className="px-4 py-2 border">Ubicación</th>
-            </tr>
-          </thead>
-          <tbody>
-            {checadas.map((checada: Checada) => (
-              <tr key={checada._id}>
-                <td className="px-4 py-2 border">
-                  {new Date(checada.hora).toLocaleString()}
-                </td>
-                <td className="px-4 py-2 border">{checada.tipo}</td>
-                <td className="px-4 py-2 border">
-                  {checada.latitud}, {checada.longitud}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+        {checadas.length === 0 ? (
+          <p className="text-gray-500 text-center">No hay checadas registradas aún.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full table-auto border border-gray-200 rounded-md">
+              <thead className="bg-gray-100 text-gray-700">
+                <tr>
+                  <th className="px-4 py-2 border">Fecha y Hora</th>
+                  <th className="px-4 py-2 border">Tipo</th>
+                  <th className="px-4 py-2 border">Ubicación</th>
+                </tr>
+              </thead>
+              <tbody className="text-sm text-gray-800">
+                {checadas.map((checada: Checada) => (
+                  <tr key={checada._id} className="hover:bg-gray-50">
+                    <td className="px-4 py-2 border">
+                      {new Date(checada.hora).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-2 border capitalize">{checada.tipo}</td>
+                    <td className="px-4 py-2 border">
+                      {checada.latitud.toFixed(5)}, {checada.longitud.toFixed(5)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -128,18 +128,11 @@ export const verifyToken = async (req, res) => {
     const userFound = await User.findById(user.id);
     if (!userFound) return res.status(401).json({ message: "Unauthorized" });
 
-    const empleado = await Employee.findById(userFound.empleadoId);
-    if (!empleado) return res.status(404).json({ message: "Empleado no vinculado" });
-
-    if (empleado.role !== 'admin') {
-      return res.status(403).json({ message: "Forbidden" });
-    }
-
     return res.json({
       id: userFound._id,
       username: userFound.username,
       email: userFound.email,
-      role: empleado.role,
+      role: userFound.role,
       empleadoId: userFound.empleadoId,
     });
   });

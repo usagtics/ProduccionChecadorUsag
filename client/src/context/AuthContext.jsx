@@ -28,7 +28,9 @@ export const AuthProvider = ({ children }) => {
         email: res.data.email,
         role: res.data.role,
         tipoHorario: res.data.tipoHorario,
+        empleadoId: res.data.empleadoId, // ✅ <-- agrega esto si aplica
       });
+      
       setisAuthenticated(true);
     } catch (error) {
       setErrors(error.response.data);
@@ -40,12 +42,14 @@ export const AuthProvider = ({ children }) => {
       console.log("Respuesta del backend:", res.data); // Verifica aquí que el rol esté presente
   
       setUser({
-        id: res.data.id, // <-- Cambiado
-        name: res.data.username, // <-- Cambiado
+        id: res.data.id,
+        name: res.data.username,
         email: res.data.email,
-        role: res.data.role, // <-- Verifica si esto realmente viene
+        role: res.data.role,
         tipoHorario: res.data.tipoHorario,
+        empleadoId: res.data.empleadoId, // 👈 AGREGAR ESTO
       });
+      
   
       setisAuthenticated(true);
     } catch (error) {
@@ -85,12 +89,14 @@ export const AuthProvider = ({ children }) => {
           return;
         }
         setUser({
-          id: res.data._id,
-          name: res.data.name,
+          id: res.data.id, // ⚠️ Aquí usabas res.data._id pero verifyToken devuelve `id`
+          name: res.data.username, // Asegúrate que coincida con el backend
           email: res.data.email,
           role: res.data.role,
           tipoHorario: res.data.tipoHorario,
+          empleadoId: res.data.empleadoId, // 👈 AGREGAR ESTO TAMBIÉN AQUÍ
         });
+        
         setisAuthenticated(true);
         setLoading(false);
       } catch (error) {

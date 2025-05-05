@@ -6,11 +6,9 @@ import dayjs from "dayjs";
 export const registrarChecada = async (req, res) => {
   try {
     const { latitud, longitud, plantelId } = req.body;
-    const empleadoId = req.user.id;
+    const { empleadoId } = req.body;
 
-    if (req.user.role !== "employee") {
-      return res.status(403).json({ message: "Solo los empleados pueden registrar checadas." });
-    }
+  
 
     if (
       !latitud || !longitud || !plantelId ||
@@ -33,7 +31,7 @@ export const registrarChecada = async (req, res) => {
       { latitude: plantel.latitud, longitude: plantel.longitud }
     );
 
-    const RANGO_MAX_METROS = 12;
+    const RANGO_MAX_METROS = 30;
     if (distancia > RANGO_MAX_METROS) {
       return res.status(400).json({
         message: "El empleado está fuera del alcance del plantel.",

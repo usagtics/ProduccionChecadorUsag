@@ -12,7 +12,6 @@ function ProtectedRoute() {
   const isAdminRoute = adminRoutes.includes(location.pathname);
   const isChecadasRoute = location.pathname === checadasRoute;
 
-  // Función de redirección para usuarios no autorizados
   const redirectIfNotAllowed = (condition, redirectTo) => {
     if (condition) {
       return <Navigate to={redirectTo} replace />;
