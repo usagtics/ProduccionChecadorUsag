@@ -1,118 +1,150 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
-import dayjs from "dayjs";
+import React, { useState, useEffect, useMemo } from "react";
+import { getReporteChecadasRequest } from "../../api/checadaReporte";
+import * as XLSX from "xlsx"; // Importar la librería xlsx
 
 const ReporteChecadas = () => {
-  // Estados para almacenar los datos y filtros
   const [checadas, setChecadas] = useState([]);
-  const [empleadoId, setEmpleadoId] = useState("");
-  const [fechaInicio, setFechaInicio] = useState(dayjs().startOf('month').format("YYYY-MM-DD"));
-  const [fechaFin, setFechaFin] = useState(dayjs().format("YYYY-MM-DD"));
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [visibleEmpleadoId, setVisibleEmpleadoId] = useState(null); // Mostrar/ocultar checadas por empleado
 
-  // Función para obtener las checadas desde el backend
+  // Obtener todas las checadas cuando se monta el componente
   const obtenerChecadas = async () => {
     setLoading(true);
+    setError(null); // Limpiar error previo
     try {
-      const response = await axios.get("/api/checadas/admin", {
-        params: {
-          empleadoId,
-          fechaInicio,
-          fechaFin,
-        },
-      });
-      setChecadas(response.data);
+      const response = await getReporteChecadasRequest();
+      setChecadas(response.data.checadas); // [{ empleado, tipo, hora, tarde, ... }]
     } catch (error) {
       console.error("Error al obtener checadas:", error);
+      setError("Hubo un error al obtener las checadas. Por favor, inténtelo más tarde.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Effect para obtener las checadas cuando cambian los filtros
-  useEffect(() => {
-    obtenerChecadas();
-  }, [empleadoId, fechaInicio, fechaFin]);
+  // Agrupar checadas por empleado usando useMemo
+  const checadasPorEmpleado = useMemo(() => {
+    return checadas.reduce((acc, checada) => {
+      const id = checada.empleado?._id || "desconocido";
+      if (!acc[id]) {
+        acc[id] = {
+          empleado: checada.empleado,
+          checadas: [],
+        };
+      }
+      acc[id].checadas.push(checada);
+      return acc;
+    }, {});
+  }, [checadas]);
 
-  // Renderizar la tabla de checadas
-  const renderTable = () => {
-    return (
-      <table className="table-auto w-full mt-4">
-        <thead>
-          <tr>
-            <th className="px-4 py-2">Empleado</th>
-            <th className="px-4 py-2">Tipo de Horario</th>
-            <th className="px-4 py-2">Tipo de Checada</th>
-            <th className="px-4 py-2">Hora</th>
-            <th className="px-4 py-2">Tarde</th>
-          </tr>
-        </thead>
-        <tbody>
-          {checadas.map((checada) => (
-            <tr key={checada._id}>
-              <td className="border px-4 py-2">{checada.empleado.nombre}</td>
-              <td className="border px-4 py-2">{checada.empleado.tipoHorario.nombre}</td>
-              <td className="border px-4 py-2">{checada.tipo}</td>
-              <td className="border px-4 py-2">{dayjs(checada.hora).format("YYYY-MM-DD HH:mm:ss")}</td>
-              <td className="border px-4 py-2">{checada.tarde ? "Sí" : "No"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  // Función para exportar los datos a Excel
+  const exportarAExcel = (empleadoId) => {
+    // Filtramos las checadas por empleado
+    const checadasDelEmpleado = checadas.filter(
+      (checada) => checada.empleado?._id === empleadoId
     );
+
+    const datosParaExportar = checadasDelEmpleado.map((checada) => {
+      const { empleado, tipo, hora, tarde } = checada;
+      return {
+        Nombre: empleado?.name || "Empleado desconocido",
+        Tipo: tipo,
+        Hora: hora, // Ya no es necesario formatear si prefieres mostrar la fecha como está
+        Tarde: tarde ? "Sí" : "No",
+      };
+    });
+
+    // Convertir los datos a un formato de hoja de cálculo
+    const ws = XLSX.utils.json_to_sheet(datosParaExportar);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Checadas");
+
+    // Guardar el archivo Excel
+    XLSX.writeFile(wb, `${empleadoId}_reporte_checadas.xlsx`);
   };
 
+  useEffect(() => {
+    obtenerChecadas();
+  }, []);
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Reporte de Checadas</h1>
-
-      <div className="mb-4">
-        <label className="mr-2">Empleado:</label>
-        <input
-          type="text"
-          value={empleadoId}
-          onChange={(e) => setEmpleadoId(e.target.value)}
-          placeholder="ID del empleado"
-          className="border px-4 py-2"
-        />
-      </div>
-
-      <div className="mb-4">
-        <label className="mr-2">Fecha de inicio:</label>
-        <input
-          type="date"
-          value={fechaInicio}
-          onChange={(e) => setFechaInicio(e.target.value)}
-          className="border px-4 py-2"
-        />
-      </div>
-
-      <div className="mb-4">
-        <label className="mr-2">Fecha de fin:</label>
-        <input
-          type="date"
-          value={fechaFin}
-          onChange={(e) => setFechaFin(e.target.value)}
-          className="border px-4 py-2"
-        />
-      </div>
-
-      <button
-        onClick={obtenerChecadas}
-        className="bg-blue-500 text-white px-4 py-2 rounded-md"
-      >
-        Consultar
-      </button>
+    <div className="p-6 max-w-7xl mx-auto bg-white shadow-xl rounded-lg">
+      <h1 className="text-3xl font-semibold text-gray-800 mb-6">Reporte de Checadas</h1>
 
       {loading ? (
-        <p className="mt-4">Cargando...</p>
+        <div className="flex justify-center items-center mt-4">
+          <div className="animate-spin h-12 w-12 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+          <p className="ml-3 text-lg text-gray-500">Cargando checadas...</p>
+        </div>
+      ) : error ? (
+        <p className="mt-4 text-red-600 text-lg">{error}</p>
+      ) : Object.keys(checadasPorEmpleado).length === 0 ? (
+        <p className="mt-4 text-gray-600">No se encontraron checadas.</p>
       ) : (
-        checadas.length > 0 ? (
-          renderTable()
-        ) : (
-          <p className="mt-4">No se encontraron checadas para los parámetros proporcionados.</p>
-        )
+        <div className="mt-6 space-y-6">
+          {Object.entries(checadasPorEmpleado).map(([id, { empleado, checadas }]) => (
+            <div key={id} className="bg-gray-50 rounded-lg p-6 shadow-lg">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-medium text-gray-700">
+                  {empleado?.name || "Empleado desconocido"}
+                </h2>
+                <button
+                  onClick={() =>
+                    setVisibleEmpleadoId(visibleEmpleadoId === id ? null : id)
+                  }
+                  className="bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition duration-300"
+                >
+                  {visibleEmpleadoId === id ? "Ocultar checadas" : "Consultar checadas"}
+                </button>
+              </div>
+
+              {visibleEmpleadoId === id && (
+                <div>
+                  <table className="table-auto w-full mt-4 border-t border-gray-300">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th className="px-4 py-2 text-sm text-gray-600">Tipo</th>
+                        <th className="px-4 py-2 text-sm text-gray-600">Hora</th>
+                        <th className="px-4 py-2 text-sm text-gray-600">Tarde</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-gray-600">
+                      {checadas.map((c) => (
+                        <tr key={c._id} className="hover:bg-gray-50">
+                          <td className="px-4 py-2 text-sm">{c.tipo}</td>
+                          <td className="px-4 py-2 text-sm">{c.hora}</td>
+                          <td className="px-4 py-2 text-sm">{c.tarde ? "Sí" : "No"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {/* Botón para exportar las checadas del empleado */}
+                  <div className="mt-4 text-right">
+                    <button
+                      onClick={() => exportarAExcel(id)}
+                      className="bg-green-600 text-white py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300"
+                    >
+                      Exportar checadas de {empleado?.name || "Empleado desconocido"} a Excel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       )}
+
+      {/* Botón general para exportar los datos a Excel */}
+      <div className="mt-6 text-right">
+        <button
+          onClick={exportarAExcel}
+          className="bg-green-600 text-white py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300"
+        >
+          Exportar todo a Excel
+        </button>
+      </div>
     </div>
   );
 };

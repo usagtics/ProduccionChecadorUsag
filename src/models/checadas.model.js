@@ -29,6 +29,11 @@ const checadaSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  tipoHorario: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "TipoHorario", 
+    required: true,
+  },
   hora: {
     type: Date,
     required: true,

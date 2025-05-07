@@ -108,7 +108,7 @@ export const listarChecadas = async (req, res) => {
       .sort({ hora: -1 })
       .populate({
         path: "empleado",
-        select: "nombre tipoHorario",
+        select: "name tipoHorario", 
         populate: {
           path: "tipoHorario",
           select: "nombre entrada salida",
@@ -120,4 +120,52 @@ export const listarChecadas = async (req, res) => {
     res.status(500).json({ message: "Error al obtener checadas" });
   }
 };
+
+export const generarReporteChecadas = async (req, res) => {
+  try {
+    const { fechaInicio, fechaFin, empleadoId, plantelId } = req.query;
+
+    const filtros = {};
+
+    // Filtros para la fecha
+    if (fechaInicio && fechaFin) {
+      filtros.hora = {
+        $gte: new Date(fechaInicio),
+        $lte: new Date(fechaFin),
+      };
+    }
+
+    // Filtros adicionales
+    if (empleadoId && empleadoId !== "") {
+      filtros.empleado = empleadoId;
+    }
+
+    if (plantelId && plantelId !== "") {
+      filtros.plantel = plantelId;
+    }
+
+    // Obtener las checadas con populate
+    const checadas = await Checada.find(filtros)
+      .sort({ hora: 1 })
+      .populate({
+        path: 'empleado',  // Referencia al modelo de 'Empleado'
+        select: 'name tipoHorario',  // Asegúrate de que 'name' esté incluido
+        populate: {
+          path: 'tipoHorario',  // Poblar el tipoHorario
+          select: 'nombre entrada salida',  // Campos específicos que deseas del tipoHorario
+        },
+      })
+      .populate({
+        path: 'plantel',  // Poblar el plantel
+        select: 'nombre',
+      });
+
+    // Enviar la respuesta con los datos de las checadas
+    res.status(200).json({ checadas });
+  } catch (error) {
+    console.error("Error al generar reporte de checadas:", error);
+    res.status(500).json({ message: "Error al generar reporte", error: error.message });
+  }
+};
+
 

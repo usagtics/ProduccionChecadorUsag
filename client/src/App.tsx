@@ -23,6 +23,8 @@ import PlantelesPage from './pages/Admin/plantelesPage';
 import { PlantelesProvider } from "./context/plantelesContext";
 import ChecadaPage from './pages/ChecadasPage';
 import { ChecadasProvider } from './context/checadasContext'; 
+import { ReporteChecadasProvider } from './context/ReporteChecadasContext'; 
+import ReporteChecadasPage from './pages/Admin/ReporteChecadas';
 
 function App() {
   return (
@@ -32,30 +34,34 @@ function App() {
           <TipoHorarioProvider>
             <PlantelesProvider>
               <ChecadasProvider> 
-                <BrowserRouter>
-                  <AuthContent />
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/login" element={<LoginPage />} />
+                <ReporteChecadasProvider>
+                  <BrowserRouter>
+                    <AuthContent />
+                    <Routes>
+                      <Route path="/" element={<HomePage />} />
+                      <Route path="/login" element={<LoginPage />} />
 
-                    <Route element={<ProtectedRoute />}>
-                      <Route path="/tasks" element={<TaskPage />} />
-                      <Route path="/add-task" element={<TasksFormPage />} />
-                      <Route path="/tasks/:id" element={<TasksFormPage />} />
-                      <Route path="/profile" element={<ProfilePage />} />
-                      <Route path="/checadas" element={<ChecadaPage />} />
+                      <Route element={<ProtectedRoute />}>
+                        <Route path="/tasks" element={<TaskPage />} />
+                        <Route path="/add-task" element={<TasksFormPage />} />
+                        <Route path="/tasks/:id" element={<TasksFormPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
 
-                      <Route path="/employees" element={<EmployeePage />} />
-                      <Route path="/add-employee" element={<EmployeesFormPage />} />
-                      <Route path="/employees/:id" element={<EmployeesFormPage />} />
-                      <Route path="/register" element={<RegisterPage />} />
+                        <Route path="/checadas" element={<ChecadaPage />} />
+                        <Route path="/reporte-checadas" element={<ReporteChecadasPage />} />
 
-                      <Route path="/tipo-horarios" element={<TipoHorarioPage />} />
+                        <Route path="/employees" element={<EmployeePage />} />
+                        <Route path="/add-employee" element={<EmployeesFormPage />} />
+                        <Route path="/employees/:id" element={<EmployeesFormPage />} />
+                        <Route path="/register" element={<RegisterPage />} />
 
-                      <Route path="/planteles" element={<PlantelesPage />} />
-                    </Route>
-                  </Routes>
-                </BrowserRouter>
+                        <Route path="/tipo-horarios" element={<TipoHorarioPage />} />
+
+                        <Route path="/planteles" element={<PlantelesPage />} />
+                      </Route>
+                    </Routes>
+                  </BrowserRouter>
+                </ReporteChecadasProvider>
               </ChecadasProvider> 
             </PlantelesProvider>
           </TipoHorarioProvider>
@@ -71,7 +77,11 @@ function AuthContent() {
   return (
     <>
       {isAuthenticated && user?.role === 'admin' ? (
-        <NavbarAdmin />
+        <>
+          <NavbarAdmin />
+          {/* Menú admin, solo si quieres */}
+          <MenuAdmin />
+        </>
       ) : (
         <Navbar />
       )}
