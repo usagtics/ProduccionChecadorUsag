@@ -29,7 +29,7 @@ function LoginPage() {
       if (user.role === "admin") {
         navigate("/employees");  
       } else {
-        navigate("/tasks");  
+        navigate("/checadas");  
       }
     }
   }, [isAuthenticated, user, navigate]);

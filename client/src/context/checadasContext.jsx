@@ -22,6 +22,7 @@ export const ChecadasProvider = ({ children }) => {
     }
   };
 
+  
   const obtenerChecadasEmpleado = async (empleadoId) => {
     try {
       setLoading(true);

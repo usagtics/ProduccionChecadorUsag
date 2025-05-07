@@ -23,6 +23,7 @@ import PlantelesPage from './pages/Admin/plantelesPage';
 import { PlantelesProvider } from "./context/plantelesContext";
 import ChecadaPage from './pages/ChecadasPage';
 import { ChecadasProvider } from './context/checadasContext'; 
+
 function App() {
   return (
     <AuthProvider>

@@ -7,4 +7,5 @@ const router = express.Router();
 router.post("/checadas", registrarChecada);
 router.get("/checadas/:id", listarChecadas);  
 
+
 export default router;

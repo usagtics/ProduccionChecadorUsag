@@ -23,15 +23,15 @@ function Navbar() {
               Bienvenido,{" "}
               <span className="font-semibold text-yellow-200">{user?.name}</span>
             </li>
-
-            <li>
+   
+           {/*} <li>
               <Link
                 to="/add-task"
                 className="hover:text-yellow-200 transition duration-200"
               >
                 Añadir tarea
               </Link>
-            </li>
+            </li> */}
 
             <li>
               <button
