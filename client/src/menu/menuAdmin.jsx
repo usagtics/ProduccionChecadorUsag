@@ -46,6 +46,15 @@ function MenuAdmin() {
           Planteles
         </Link>
 
+        
+        <Link
+          to="/reporte-checadas"
+          className="flex items-center p-3 hover:bg-blue-400 rounded-md"
+        >
+          <HiTable className="mr-3 text-xl" />
+          Reportes
+        </Link>
+
       </div>
     </div>
   );

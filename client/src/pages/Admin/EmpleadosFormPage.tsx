@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef} from "react";
 import { useForm } from "react-hook-form";
 import { useEmployees } from "../../context/EmpleadoContext";
 import { useNavigate, useParams } from "react-router-dom";
@@ -28,6 +28,9 @@ function EmployeesFormPage() {
 
   const [tiposHorario, setTiposHorario] = useState<TipoHorario[]>([]);
   const [loading, setLoading] = useState(true);
+  const [employeeData, setEmployeeData] = useState<any>(null);
+    const isFirstLoad = useRef(true);
+
 
   useEffect(() => {
     const fetchTiposHorario = async () => {
@@ -39,30 +42,37 @@ function EmployeesFormPage() {
       }
     };
 
-    fetchTiposHorario();
-
-    if (params.id) {
-      const fetchEmployee = async () => {
+    const fetchEmployee = async () => {
+      if (params.id) {
         try {
-          const employeeData = await getEmployee(params.id);
-          reset({
-            name: employeeData.name,
-            email: employeeData.email,
-            role: employeeData.role,
-            tipoHorario: employeeData.tipoHorario?._id || "",
-          });
+          const employee = await getEmployee(params.id);
+          setEmployeeData(employee);
         } catch (error) {
           console.error("Error al cargar el empleado:", error);
+        } finally {
+          setLoading(false);
         }
-      };
+      } else {
+        setEmployeeData(null);
+        setLoading(false);
+      }
+    };
 
-      fetchEmployee();
-    } else {
-      reset({ name: "", email: "", role: "employee", tipoHorario: "" });
-    }
+    fetchTiposHorario();
+    fetchEmployee();
+  }, [params.id, getEmployee]);
 
-    setLoading(false);
-  }, [params.id, getEmployee, reset]);
+ useEffect(() => {
+  if (employeeData && isFirstLoad.current) {
+    reset({
+      name: employeeData.name || "",
+      email: employeeData.email || "",
+      role: employeeData.role || "employee",
+      tipoHorario: employeeData.tipoHorario?._id || "",
+    });
+    isFirstLoad.current = false;
+  }
+}, [employeeData, reset]);
 
   const onSubmit = handleSubmit(async (data) => {
     if (!data.tipoHorario) {
@@ -72,9 +82,15 @@ function EmployeesFormPage() {
 
     try {
       if (params.id) {
-        await updateEmployee(params.id, { ...data, tipoHorario: data.tipoHorario });
+        await updateEmployee(params.id, {
+          ...data,
+          tipoHorario: data.tipoHorario,
+        });
       } else {
-        await createEmployee({ ...data, tipoHorario: data.tipoHorario });
+        await createEmployee({
+          ...data,
+          tipoHorario: data.tipoHorario,
+        });
       }
       navigate("/employees");
     } catch (error) {
@@ -91,7 +107,9 @@ function EmployeesFormPage() {
       <div className="flex-1 bg-gray-100 p-10">
         <div className="bg-white shadow-lg max-w-md w-full p-8 rounded-2xl mx-auto">
           <form onSubmit={onSubmit}>
-            <label htmlFor="name" className="text-gray-800 font-semibold">Nombre</label>
+            <label htmlFor="name" className="text-gray-800 font-semibold">
+              Nombre
+            </label>
             <input
               type="text"
               {...register("name")}
@@ -99,7 +117,9 @@ function EmployeesFormPage() {
               className="w-full border border-gray-300 px-4 py-2 rounded-lg my-2 text-gray-800"
             />
 
-            <label htmlFor="email" className="text-gray-800 font-semibold">Correo electrónico</label>
+            <label htmlFor="email" className="text-gray-800 font-semibold">
+              Correo electrónico
+            </label>
             <input
               type="email"
               {...register("email")}
@@ -107,7 +127,9 @@ function EmployeesFormPage() {
               className="w-full border border-gray-300 px-4 py-2 rounded-lg my-2 text-gray-800"
             />
 
-            <label htmlFor="role" className="text-gray-800 font-semibold">Rol</label>
+            <label htmlFor="role" className="text-gray-800 font-semibold">
+              Rol
+            </label>
             <select
               {...register("role")}
               className="w-full border border-gray-300 px-4 py-2 rounded-lg my-2 text-gray-800"
@@ -116,15 +138,17 @@ function EmployeesFormPage() {
               <option value="admin">Administrador</option>
             </select>
 
-            <label htmlFor="tipoHorario" className="text-gray-800 font-semibold">Tipo de horario</label>
+            <label htmlFor="tipoHorario" className="text-gray-800 font-semibold">
+              Tipo de horario
+            </label>
             <select
               {...register("tipoHorario")}
-              className="px-2 py-1 border border-gray-300 rounded-md bg-white text-gray-800"
+              className="px-2 py-1 border border-gray-300 rounded-md bg-white text-gray-800 w-full my-2"
             >
               <option value="">Seleccionar horario</option>
               {tiposHorario.map((tipo) => (
                 <option key={tipo._id} value={tipo._id}>
-                  {tipo.nombre} {/* Nombre del tipo de horario */}
+                  {tipo.nombre}
                 </option>
               ))}
             </select>

@@ -1,20 +1,22 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { getReporteChecadasRequest } from "../../api/checadaReporte";
-import * as XLSX from "xlsx"; // Importar la librería xlsx
+import * as XLSX from "xlsx"; 
+import MenuAdmin from "../../menu/menuAdmin";
 
 const ReporteChecadas = () => {
   const [checadas, setChecadas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [visibleEmpleadoId, setVisibleEmpleadoId] = useState(null); // Mostrar/ocultar checadas por empleado
+  const [selectedEmpleadoId, setSelectedEmpleadoId] = useState(""); 
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
 
-  // Obtener todas las checadas cuando se monta el componente
   const obtenerChecadas = async () => {
     setLoading(true);
-    setError(null); // Limpiar error previo
+    setError(null); 
     try {
       const response = await getReporteChecadasRequest();
-      setChecadas(response.data.checadas); // [{ empleado, tipo, hora, tarde, ... }]
+      setChecadas(response.data.checadas); 
     } catch (error) {
       console.error("Error al obtener checadas:", error);
       setError("Hubo un error al obtener las checadas. Por favor, inténtelo más tarde.");
@@ -23,7 +25,6 @@ const ReporteChecadas = () => {
     }
   };
 
-  // Agrupar checadas por empleado usando useMemo
   const checadasPorEmpleado = useMemo(() => {
     return checadas.reduce((acc, checada) => {
       const id = checada.empleado?._id || "desconocido";
@@ -38,30 +39,44 @@ const ReporteChecadas = () => {
     }, {});
   }, [checadas]);
 
-  // Función para exportar los datos a Excel
-  const exportarAExcel = (empleadoId) => {
-    // Filtramos las checadas por empleado
-    const checadasDelEmpleado = checadas.filter(
-      (checada) => checada.empleado?._id === empleadoId
-    );
+  const empleados = useMemo(() => {
+    return Object.entries(checadasPorEmpleado).map(([id, { empleado }]) => ({
+      id,
+      name: empleado?.name || "Empleado desconocido",
+    }));
+  }, [checadasPorEmpleado]);
 
+  const empleadoSeleccionado = selectedEmpleadoId
+    ? checadasPorEmpleado[selectedEmpleadoId]
+    : null;
+
+  const checadasPaginadas = useMemo(() => {
+    if (!empleadoSeleccionado) return [];
+    const startIndex = (currentPage - 1) * pageSize;
+    return empleadoSeleccionado.checadas.slice(startIndex, startIndex + pageSize);
+  }, [empleadoSeleccionado, currentPage]);
+
+  const totalPages = empleadoSeleccionado
+    ? Math.ceil(empleadoSeleccionado.checadas.length / pageSize)
+    : 1;
+
+  const exportarAExcel = () => {
+    const checadasDelEmpleado = empleadoSeleccionado?.checadas || [];
     const datosParaExportar = checadasDelEmpleado.map((checada) => {
       const { empleado, tipo, hora, tarde } = checada;
       return {
         Nombre: empleado?.name || "Empleado desconocido",
         Tipo: tipo,
-        Hora: hora, // Ya no es necesario formatear si prefieres mostrar la fecha como está
+        Hora: hora, 
         Tarde: tarde ? "Sí" : "No",
       };
     });
 
-    // Convertir los datos a un formato de hoja de cálculo
     const ws = XLSX.utils.json_to_sheet(datosParaExportar);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Checadas");
 
-    // Guardar el archivo Excel
-    XLSX.writeFile(wb, `${empleadoId}_reporte_checadas.xlsx`);
+    XLSX.writeFile(wb, `${selectedEmpleadoId}_reporte_checadas.xlsx`);
   };
 
   useEffect(() => {
@@ -69,81 +84,132 @@ const ReporteChecadas = () => {
   }, []);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto bg-white shadow-xl rounded-lg">
-      <h1 className="text-3xl font-semibold text-gray-800 mb-6">Reporte de Checadas</h1>
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-100">
+      <MenuAdmin />
+      <div className="flex-1 p-6 md:p-10 overflow-y-auto">
+        <h1 className="text-4xl font-bold text-gray-800 mb-8 border-b pb-2">
+          Reporte de Checadas
+        </h1>
 
-      {loading ? (
-        <div className="flex justify-center items-center mt-4">
-          <div className="animate-spin h-12 w-12 border-4 border-blue-600 border-t-transparent rounded-full"></div>
-          <p className="ml-3 text-lg text-gray-500">Cargando checadas...</p>
+        <div className="mb-8">
+          <select
+            value={selectedEmpleadoId}
+            onChange={(e) => {
+              setSelectedEmpleadoId(e.target.value);
+              setCurrentPage(1); 
+            }}
+            className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+          >
+            <option value="">Selecciona un empleado...</option>
+            {empleados.map((emp) => (
+              <option key={emp.id} value={emp.id}>
+                {emp.name}
+              </option>
+            ))}
+          </select>
         </div>
-      ) : error ? (
-        <p className="mt-4 text-red-600 text-lg">{error}</p>
-      ) : Object.keys(checadasPorEmpleado).length === 0 ? (
-        <p className="mt-4 text-gray-600">No se encontraron checadas.</p>
-      ) : (
-        <div className="mt-6 space-y-6">
-          {Object.entries(checadasPorEmpleado).map(([id, { empleado, checadas }]) => (
-            <div key={id} className="bg-gray-50 rounded-lg p-6 shadow-lg">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-medium text-gray-700">
-                  {empleado?.name || "Empleado desconocido"}
-                </h2>
-                <button
-                  onClick={() =>
-                    setVisibleEmpleadoId(visibleEmpleadoId === id ? null : id)
-                  }
-                  className="bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition duration-300"
-                >
-                  {visibleEmpleadoId === id ? "Ocultar checadas" : "Consultar checadas"}
-                </button>
-              </div>
 
-              {visibleEmpleadoId === id && (
-                <div>
-                  <table className="table-auto w-full mt-4 border-t border-gray-300">
-                    <thead className="bg-gray-100">
-                      <tr>
-                        <th className="px-4 py-2 text-sm text-gray-600">Tipo</th>
-                        <th className="px-4 py-2 text-sm text-gray-600">Hora</th>
-                        <th className="px-4 py-2 text-sm text-gray-600">Tarde</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-gray-600">
-                      {checadas.map((c) => (
-                        <tr key={c._id} className="hover:bg-gray-50">
-                          <td className="px-4 py-2 text-sm">{c.tipo}</td>
-                          <td className="px-4 py-2 text-sm">{c.hora}</td>
-                          <td className="px-4 py-2 text-sm">{c.tarde ? "Sí" : "No"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+        {loading ? (
+          <div className="flex justify-center items-center mt-8">
+            <div className="animate-spin h-10 w-10 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+            <p className="ml-4 text-lg text-gray-600">Cargando checadas...</p>
+          </div>
+        ) : error ? (
+          <p className="mt-6 text-red-600 text-center text-lg">{error}</p>
+        ) : (
+         <div className="space-y-8">
+  {empleadoSeleccionado ? (
+    <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-lg transition-all duration-300 hover:shadow-xl">
+      <header className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+        <div>
+          <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">
+            {empleadoSeleccionado.empleado?.name || "Empleado desconocido"}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {empleadoSeleccionado.empleado?.usuario?.email || "Sin correo"}
+          </p>
+        </div>
+      </header>
 
-                  {/* Botón para exportar las checadas del empleado */}
-                  <div className="mt-4 text-right">
-                    <button
-                      onClick={() => exportarAExcel(id)}
-                      className="bg-green-600 text-white py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300"
-                    >
-                      Exportar checadas de {empleado?.name || "Empleado desconocido"} a Excel
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+      <div className="overflow-x-auto rounded-lg shadow-sm border border-gray-100">
+        <table className="min-w-full text-sm text-gray-700">
+          <thead className="bg-blue-600 text-white text-xs uppercase">
+            <tr>
+              <th className="px-6 py-4 text-left font-medium">Tipo</th>
+              <th className="px-6 py-4 text-left font-medium">Hora</th>
+              <th className="px-6 py-4 text-left font-medium">Tarde</th>
+            </tr>
+          </thead>
+          <tbody>
+            {checadasPaginadas.map((c) => (
+              <tr
+                key={c._id}
+                className="border-t border-gray-100 hover:bg-blue-50 transition duration-200"
+              >
+                <td className="px-6 py-4 capitalize">{c.tipo}</td>
+                <td className="px-6 py-4">
+                  {new Date(c.hora).toLocaleString("es-MX", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
+                </td>
+                <td className="px-6 py-4">
+                  <span
+                    className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                      c.tarde ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"
+                    }`}
+                  >
+                    {c.tarde ? "Sí" : "No"}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex justify-between items-center mt-6">
+          <button
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((prev) => prev - 1)}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-md transition disabled:opacity-50"
+          >
+            ← Anterior
+          </button>
+          <p className="text-gray-600 text-sm font-medium">
+            Página {currentPage} de {totalPages}
+          </p>
+          <button
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((prev) => prev + 1)}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-md transition disabled:opacity-50"
+          >
+            Siguiente →
+          </button>
         </div>
       )}
 
-      {/* Botón general para exportar los datos a Excel */}
-      <div className="mt-6 text-right">
+      <div className="text-right mt-6">
         <button
           onClick={exportarAExcel}
-          className="bg-green-600 text-white py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300"
+          className="text-green-700 hover:text-white border border-green-700 hover:bg-green-500 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-green-500 dark:text-green-500 dark:hover:text-white dark:hover:bg-green-600 dark:focus:ring-green-800"
         >
-          Exportar todo a Excel
+           Exportar checadas
         </button>
+      </div>
+    </section>
+  ) : (
+    <p className="text-center text-gray-500 text-lg">
+      Selecciona un empleado para ver sus checadas.
+    </p>
+  )}
+</div>
+        )}
       </div>
     </div>
   );

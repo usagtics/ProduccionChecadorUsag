@@ -48,11 +48,21 @@ const ChecadaPage: React.FC = () => {
   const [horaActual, setHoraActual] = useState(new Date());
   const [tipoHorario, setTipoHorario] = useState<string | undefined>("");
 
+  const horarios = {
+    matutino: { entrada: "08:00", salida: "14:00" },
+    vespertino: { entrada: "14:00", salida: "20:00" },
+    nocturno: { entrada: "20:00", salida: "02:00" },
+  };
+
   useEffect(() => {
     if (user && user.empleado && user.empleado.tipoHorario) {
-      setTipoHorario(user.empleado.tipoHorario.nombre); // Establecer el tipo de horario cuando esté disponible
+      setTipoHorario(user.empleado.tipoHorario.nombre);
     }
   }, [user]);
+
+  useEffect(() => {
+    getPlanteles();
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => setHoraActual(new Date()), 1000);
@@ -77,38 +87,84 @@ const ChecadaPage: React.FC = () => {
     }
   }, [checadas, fechaSeleccionada]);
 
-  const handleRegistrarChecada = async () => {
-    if (!latitude || !longitude) {
-      toast.error("No se pudo obtener la ubicación.");
-      return;
-    }
+const isDentroHorario = (): boolean => {
+  if (!tipoHorario || !(tipoHorario.toLowerCase() in horarios)) return false;
 
-    if (!empleadoId) {
-      toast.error("ID de empleado inválido.");
-      return;
-    }
+  const horario = horarios[tipoHorario.toLowerCase() as keyof typeof horarios];
+  const ahora = new Date();
+  const horaInicio = horario.entrada;
 
-    if (!selectedPlantel) {
-      toast.warning("Selecciona un plantel.");
-      return;
-    }
+  if (!horaInicio) return false;
 
-    const data = {
-      empleadoId,
-      tipo: tipoChecada,
-      latitud: latitude,
-      longitud: longitude,
-      plantelId: selectedPlantel,
-    };
+  const [horaInicioH, horaInicioM] = horaInicio.split(":").map(Number);
+  const horaReferencia = new Date();
+  horaReferencia.setHours(horaInicioH, horaInicioM, 0, 0);
 
-    try {
-      await registrarChecada(data);
-      toast.success("Checada registrada exitosamente.");
-      obtenerChecadasEmpleado(empleadoId);
-    } catch (err) {
-      toast.error(error || "Ocurrió un error al registrar.");
-    }
+  const diferenciaMin = Math.abs(ahora.getTime() - horaReferencia.getTime()) / 60000;
+
+  return diferenciaMin <= 30;
+};
+
+
+const handleRegistrarChecada = async () => {
+  if (!latitude || !longitude) {
+    toast.error("No se pudo obtener la ubicación.");
+    return;
+  }
+
+  if (!empleadoId) {
+    toast.error("ID de empleado inválido.");
+    return;
+  }
+
+  if (!selectedPlantel) {
+    toast.warning("Selecciona un plantel.");
+    return;
+  }
+
+  const data = {
+    empleadoId,
+    tipo: tipoChecada,
+    latitud: latitude,
+    longitud: longitude,
+    plantelId: selectedPlantel,
   };
+
+  try {
+    await registrarChecada(data);
+    
+    if (tipoHorario) {
+      const horaReferencia = horarios[tipoHorario.toLowerCase() as keyof typeof horarios].entrada;
+      const ahora = new Date();
+
+      const [horaReferenciaH, horaReferenciaM] = horaReferencia.split(":").map(Number);
+      const horaReferenciaDate = new Date();
+      horaReferenciaDate.setHours(horaReferenciaH, horaReferenciaM, 0, 0);
+
+      const horaChecada = ahora.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const esTarde = ahora > horaReferenciaDate;
+      if (esTarde) {
+        toast.warning(`Llegaste tarde. Tu checada fue registrada a las ${horaChecada}.`);
+      } else {
+        toast.success(`Llegaste a tiempo. Tu checada fue registrada a las ${horaChecada}.`);
+      }
+    } else {
+      toast.success("Checada registrada exitosamente.");
+    }
+
+    obtenerChecadasEmpleado(empleadoId);
+  } catch (err) {
+    toast.error("Ocurrió un error al registrar.");
+  }
+};
+
+
+
+
 
   const colorClase =
     tipoChecada === "entrada"
@@ -131,7 +187,6 @@ const ChecadaPage: React.FC = () => {
             {horaActual.toLocaleTimeString()}
           </div>
 
-          {/* Mostrar tipo de horario */}
           {tipoHorario ? (
             <div className="text-center text-lg font-medium text-gray-600">
               <p>
@@ -179,10 +234,7 @@ const ChecadaPage: React.FC = () => {
 
                 {selectedPlantel && (
                   <p className="text-sm text-gray-500 mt-1">
-                    Plantel seleccionado:{" "}
-                    <strong>
-                      {planteles.find((p: { _id: string; nombre: string }) => p._id === selectedPlantel)?.nombre}
-                    </strong>
+                    Plantel seleccionado: <strong>{planteles.find((p: { _id: string; nombre: string }) => p._id === selectedPlantel)?.nombre}</strong>
                   </p>
                 )}
               </div>
@@ -191,9 +243,7 @@ const ChecadaPage: React.FC = () => {
             <button
               onClick={handleRegistrarChecada}
               disabled={loading || !latitude || !longitude || !selectedPlantel}
-              className={`flex items-center justify-center gap-2 w-full py-3 rounded-md text-white text-lg transition ${
-                loading ? "bg-gray-400 cursor-not-allowed" : colorClase
-              }`}
+              className={`flex items-center justify-center gap-2 w-full py-3 rounded-md text-white text-lg transition ${loading ? "bg-gray-400 cursor-not-allowed" : colorClase}`}
             >
               {tipoChecada === "entrada" ? <LogIn /> : <LogOut />}
               {loading ? "Registrando..." : "Checar"}
@@ -241,21 +291,14 @@ const ChecadaPage: React.FC = () => {
                         minute: "2-digit",
                       })}
                     </p>
-                    <p
-                      className={`capitalize font-medium ${
-                        checada.tipo === "entrada"
-                          ? "text-green-600"
-                          : "text-red-600"
-                      }`}
-                    >
+                    <p className={`capitalize font-medium ${checada.tipo === "entrada" ? "text-green-600" : "text-red-600"}`}>
                       {checada.tipo}
                     </p>
                     <p className="text-sm text-gray-500 mt-1">
                       📍 {checada.latitud.toFixed(5)}, {checada.longitud.toFixed(5)}
                     </p>
                     <p className="text-sm text-gray-600 mt-1">
-                      Tipo de Horario:{" "}
-                      <strong>{checada.empleado.tipoHorario.nombre}</strong>
+                      Tipo de Horario: <strong>{checada.empleado.tipoHorario.nombre}</strong>
                     </p>
                   </div>
                 ))}

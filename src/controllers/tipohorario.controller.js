@@ -13,15 +13,14 @@ export const getTipoHorarios = async (req, res) => {
 
 export const createTipoHorario = async (req, res) => {
   try {
-    const parsedData = createTipoHorarioSchema.parse(req.body); // Valida los datos
+    const parsedData = createTipoHorarioSchema.parse(req.body); 
 
     const nuevoHorario = new TipoHorario(parsedData);
     const savedHorario = await nuevoHorario.save();
 
-    res.status(201).json(savedHorario); // Devuelve el horario creado
+    res.status(201).json(savedHorario); 
   } catch (error) {
     console.error("Error al crear tipo de horario:", error);
-    // Devolver detalles más específicos si el error es de validación
     return res.status(400).json({
       message: error.errors?.[0]?.message || "Datos inválidos",
       details: error.errors || []
@@ -53,13 +52,12 @@ export const deleteTipoHorario = async (req, res) => {
 
 export const updateTipoHorario = async (req, res) => {
   try {
-    const parsedData = updateTipoHorarioSchema.parse(req.body); // Valida los datos
-
+    const parsedData = updateTipoHorarioSchema.parse(req.body); 
     const updated = await TipoHorario.findByIdAndUpdate(req.params.id, parsedData, { new: true });
 
     if (!updated) return res.status(404).json({ message: "Tipo de horario no encontrado" });
 
-    res.json(updated); // Devuelve el tipo de horario actualizado
+    res.json(updated); 
   } catch (error) {
     console.error("Error al actualizar tipo de horario:", error);
     return res.status(400).json({

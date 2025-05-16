@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "client", "employee"], // Añadir "employee" aquí
+      enum: ["admin", "client", "employee"], 
       required: true,
       default: "client",
     },

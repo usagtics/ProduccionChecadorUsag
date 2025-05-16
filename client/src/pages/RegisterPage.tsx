@@ -24,7 +24,7 @@ function RegisterPage() {
   }, [isAuthenticated, user, navigate]);
 
   const onSubmit = handleSubmit(async (values) => {
-    await signup(values); // Enviamos los valores para el registro
+    await signup(values); 
   });
 
   return (
@@ -60,7 +60,6 @@ function RegisterPage() {
         />
         {errors.password && <p className="text-red-500">Password is required</p>}
 
-        {/* Selección de rol, siempre visible */}
         <div className="my-2">
           <label className="block text-gray-700">Select Role:</label>
           <select

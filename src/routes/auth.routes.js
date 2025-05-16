@@ -5,7 +5,8 @@ import {
   logout,
   profile,
   verifyToken,
-  asociarUsuariosConEmpleados 
+  asociarUsuariosConEmpleados, 
+  
 } from "../controllers/auth.controller.js";
 import { authRequired } from "../middlewares/validatetoken.js";
 import { validateSchema } from "../middlewares/validator.middleware.js";

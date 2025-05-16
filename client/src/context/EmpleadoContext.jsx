@@ -106,26 +106,33 @@ export function EmployeeProvider({ children }) {
     }
   };
 
-  const updateEmployee = async (id, employee) => {
-    try {
-      const res = await updateEmployeeRequest(id, employee);
-      setEmployees((prevEmployees) =>
-        prevEmployees.map((emp) => (emp._id === id ? { ...emp, ...res.data } : emp))
-      );
-      Swal.fire({
-        icon: "success",
-        title: "Empleado actualizado",
-        text: "La información del empleado ha sido actualizada.",
-      });
-    } catch (error) {
-      console.error("Error al actualizar empleado:", error);
-      Swal.fire({
-        icon: "error",
-        title: "Error al actualizar",
-        text: error.response?.data?.message || "No se pudo actualizar el empleado.",
-      });
-    }
-  };
+const updateEmployee = async (id, employee) => {
+  try {
+    const res = await updateEmployeeRequest(id, employee);
+    console.log("Respuesta del update:", res.data); // 👈
+
+    setEmployees((prevEmployees) =>
+      prevEmployees.map((emp) =>
+        emp._id === id ? { ...emp, ...res.data } : emp
+      )
+    );
+
+    Swal.fire({
+      icon: "success",
+      title: "Empleado actualizado",
+      text: "La información del empleado ha sido actualizada.",
+    });
+  } catch (error) {
+    console.error("Error al actualizar empleado:", error);
+    Swal.fire({
+      icon: "error",
+      title: "Error al actualizar",
+      text: error.response?.data?.message || "No se pudo actualizar el empleado.",
+    });
+  }
+};
+
+
 
   return (
     <EmployeeContext.Provider

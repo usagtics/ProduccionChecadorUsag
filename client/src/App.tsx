@@ -25,7 +25,7 @@ import ChecadaPage from './pages/ChecadasPage';
 import { ChecadasProvider } from './context/checadasContext'; 
 import { ReporteChecadasProvider } from './context/ReporteChecadasContext'; 
 import ReporteChecadasPage from './pages/Admin/ReporteChecadas';
-
+ 
 function App() {
   return (
     <AuthProvider>
@@ -33,36 +33,36 @@ function App() {
         <EmployeeProvider>
           <TipoHorarioProvider>
             <PlantelesProvider>
-              <ChecadasProvider> 
-                <ReporteChecadasProvider>
+              <ChecadasProvider>
+                <ReporteChecadasProvider>  
                   <BrowserRouter>
                     <AuthContent />
                     <Routes>
                       <Route path="/" element={<HomePage />} />
                       <Route path="/login" element={<LoginPage />} />
+                      <Route path="/register" element={<RegisterPage />} />
+
 
                       <Route element={<ProtectedRoute />}>
                         <Route path="/tasks" element={<TaskPage />} />
                         <Route path="/add-task" element={<TasksFormPage />} />
                         <Route path="/tasks/:id" element={<TasksFormPage />} />
                         <Route path="/profile" element={<ProfilePage />} />
-
                         <Route path="/checadas" element={<ChecadaPage />} />
-                        <Route path="/reporte-checadas" element={<ReporteChecadasPage />} />
 
                         <Route path="/employees" element={<EmployeePage />} />
                         <Route path="/add-employee" element={<EmployeesFormPage />} />
                         <Route path="/employees/:id" element={<EmployeesFormPage />} />
-                        <Route path="/register" element={<RegisterPage />} />
 
                         <Route path="/tipo-horarios" element={<TipoHorarioPage />} />
-
                         <Route path="/planteles" element={<PlantelesPage />} />
+
+                        <Route path="/reporte-checadas" element={<ReporteChecadasPage />} />
                       </Route>
                     </Routes>
                   </BrowserRouter>
                 </ReporteChecadasProvider>
-              </ChecadasProvider> 
+              </ChecadasProvider>
             </PlantelesProvider>
           </TipoHorarioProvider>
         </EmployeeProvider>
@@ -77,11 +77,7 @@ function AuthContent() {
   return (
     <>
       {isAuthenticated && user?.role === 'admin' ? (
-        <>
-          <NavbarAdmin />
-          {/* Menú admin, solo si quieres */}
-          <MenuAdmin />
-        </>
+        <NavbarAdmin />
       ) : (
         <Navbar />
       )}

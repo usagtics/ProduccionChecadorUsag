@@ -2,7 +2,8 @@ import { Checada } from "../models/checadas.model.js";
 import Plantel from "../models/planteles.model.js";
 import { getDistance } from "geolib";
 import dayjs from "dayjs";
-import Empleado from "../models/empleados.model.js"; // Asegúrate de tener el modelo de Empleado
+import Empleado from "../models/empleados.model.js"; 
+
 
 export const registrarChecada = async (req, res) => {
   try {
@@ -15,18 +16,15 @@ export const registrarChecada = async (req, res) => {
       return res.status(400).json({ message: "Todos los campos son obligatorios y deben ser válidos." });
     }
 
-    // Validar si el plantel existe
     const plantel = await Plantel.findById(plantelId);
     if (!plantel) {
       return res.status(400).json({ message: "Plantel no encontrado." });
     }
 
-    // Validar si las coordenadas del plantel son correctas
     if (isNaN(plantel.latitud) || isNaN(plantel.longitud)) {
       return res.status(400).json({ message: "Coordenadas del plantel inválidas." });
     }
 
-    // Calcular distancia
     const distancia = getDistance(
       { latitude: latitud, longitude: longitud },
       { latitude: plantel.latitud, longitude: plantel.longitud }
@@ -40,18 +38,14 @@ export const registrarChecada = async (req, res) => {
       });
     }
 
-    // Obtener el tipo de horario del empleado
     const empleado = await Empleado.findById(empleadoId).populate("tipoHorario");
     if (!empleado || !empleado.tipoHorario) {
       return res.status(400).json({ message: "Empleado o tipo de horario no encontrado." });
     }
 
-    // Obtener la hora actual
     const hoy = dayjs();
-    const horaLimite = hoy.set("hour", 9).set("minute", 0).set("second", 0).set("millisecond", 0);
-    const tarde = hoy.isAfter(horaLimite);
+    let tipo = "entrada";
 
-    // Verificar si ya registró una entrada hoy
     const existeEntradaHoy = await Checada.findOne({
       empleado: empleadoId,
       tipo: "entrada",
@@ -61,9 +55,9 @@ export const registrarChecada = async (req, res) => {
       },
     });
 
-    const tipo = existeEntradaHoy ? "salida" : "entrada";
+    if (existeEntradaHoy) {
+      tipo = "salida";
 
-    if (tipo === "salida") {
       const existeSalida = await Checada.findOne({
         empleado: empleadoId,
         tipo: "salida",
@@ -78,15 +72,30 @@ export const registrarChecada = async (req, res) => {
       }
     }
 
+    const ahora = dayjs();
+    let tarde = false;
+
+    if (tipo === "entrada" && empleado.tipoHorario.entrada) {
+      const [h, m] = empleado.tipoHorario.entrada.split(":");
+      const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
+      tarde = ahora.isAfter(horaEsperada);
+    }
+
+    if (tipo === "salida" && empleado.tipoHorario.salida) {
+      const [h, m] = empleado.tipoHorario.salida.split(":");
+      const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
+      tarde = ahora.isBefore(horaEsperada);
+    }
+
     const nuevaChecada = await Checada.create({
       empleado: empleadoId,
       tipo,
       latitud,
       longitud,
       plantel: plantelId,
-      tarde: tipo === "entrada" ? tarde : false,
-      hora: hoy.toDate(),
-      tipoHorario: empleado.tipoHorario._id, 
+      tarde,
+      hora: ahora.toDate(),
+      tipoHorario: empleado.tipoHorario._id,
     });
 
     return res.status(201).json({
@@ -100,7 +109,8 @@ export const registrarChecada = async (req, res) => {
   }
 };
 
-// Método para listar checadas
+
+
 export const listarChecadas = async (req, res) => {
   const { id } = req.params;
   try {
@@ -127,7 +137,6 @@ export const generarReporteChecadas = async (req, res) => {
 
     const filtros = {};
 
-    // Filtros para la fecha
     if (fechaInicio && fechaFin) {
       filtros.hora = {
         $gte: new Date(fechaInicio),
@@ -135,7 +144,6 @@ export const generarReporteChecadas = async (req, res) => {
       };
     }
 
-    // Filtros adicionales
     if (empleadoId && empleadoId !== "") {
       filtros.empleado = empleadoId;
     }
@@ -144,23 +152,21 @@ export const generarReporteChecadas = async (req, res) => {
       filtros.plantel = plantelId;
     }
 
-    // Obtener las checadas con populate
     const checadas = await Checada.find(filtros)
       .sort({ hora: 1 })
       .populate({
-        path: 'empleado',  // Referencia al modelo de 'Empleado'
-        select: 'name tipoHorario',  // Asegúrate de que 'name' esté incluido
+        path: 'empleado',  
+        select: 'name tipoHorario',  
         populate: {
-          path: 'tipoHorario',  // Poblar el tipoHorario
-          select: 'nombre entrada salida',  // Campos específicos que deseas del tipoHorario
+          path: 'tipoHorario',  
+          select: 'nombre entrada salida', 
         },
       })
       .populate({
-        path: 'plantel',  // Poblar el plantel
+        path: 'plantel',
         select: 'nombre',
       });
 
-    // Enviar la respuesta con los datos de las checadas
     res.status(200).json({ checadas });
   } catch (error) {
     console.error("Error al generar reporte de checadas:", error);

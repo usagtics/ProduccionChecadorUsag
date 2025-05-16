@@ -17,7 +17,7 @@ function LoginPage() {
     handleSubmit,
     formState: { errors },
   } = useForm<FormData>();
-  const { signin, errors: signinErrors, isAuthenticated, user } = useAuth();  // Desestructuración aquí
+  const { signin, errors: signinErrors, isAuthenticated, user } = useAuth(); 
   const navigate = useNavigate();
   
   const onSubmit = (data: FormData) => {
