@@ -1,42 +1,36 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import usaggLogo from "../assets/usagg.png"; // Ajusta la ruta si es diferente
 
 function Navbar() {
   const { isAuthenticated, logout, user } = useAuth();
 
   return (
-    <nav className="bg-gradient-to-r from-blue-300 via-blue-500 to-blue-500 shadow-md py-4 px-6 flex items-center justify-between text-white">
-
-      <Link
-        to={isAuthenticated ? "/tasks" : "/"}
-        className="text-2xl font-bold hover:text-yellow-200 transition"
-      >
-        USAG
+    <nav className="bg-gradient-to-r from-blue-400 via-blue-600 to-blue-900 shadow-lg py-4 px-8 flex items-center justify-between text-white font-sans">
+      <Link className="flex items-center space-x-3 hover:opacity-90 transition">
+        <img
+          src={usaggLogo}
+          alt="USAGG Logo"
+          className="w-20 h-10 shadow-md object-cover"
+        />
+        <div className="text-1xl font-extrabold text-white-900 tracking-tight drop-shadow-md">
+          Universidad San Andrés de Guanajuato
+        </div>
       </Link>
 
-      {/* Links */}
-      <ul className="flex items-center gap-6 font-medium">
+      <ul className="hidden md:flex items-center gap-8 text-base font-medium">
         {isAuthenticated ? (
           <>
-            <li className="hidden md:block">
+            <li>
               Bienvenido,{" "}
-              <span className="font-semibold text-yellow-200">{user?.name}</span>
+              <span className="font-semibold">{user?.name}</span>
             </li>
-   
-           {/*} <li>
-              <Link
-                to="/add-task"
-                className="hover:text-yellow-200 transition duration-200"
-              >
-                Añadir tarea
-              </Link>
-            </li> */}
-
             <li>
               <button
                 onClick={logout}
-                className="bg-red-500 text-white px-4 py-1 rounded-md hover:bg-red-600 transition"
+                className="bg-white text-blue-700 hover:bg-blue-100 transition rounded-md px-5 py-2 shadow-md font-semibold"
+                aria-label="Cerrar sesión"
               >
                 Cerrar sesión
               </button>
@@ -44,7 +38,7 @@ function Navbar() {
           </>
         ) : (
           <>
-      
+            {/* Aquí puedes añadir botones de Login/Registro */}
           </>
         )}
       </ul>

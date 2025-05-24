@@ -1,3 +1,4 @@
+// ChecadaPage.tsx
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useChecadas } from "../context/checadasContext";
@@ -7,6 +8,9 @@ import { MapPin, Clock, LogIn, LogOut } from "lucide-react";
 import MenuClient from "../menu/menuClient";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Swal from "sweetalert2";
+import { FaRegClock } from "react-icons/fa"; 
+
 
 interface Checada {
   _id: string;
@@ -17,14 +21,16 @@ interface Checada {
   empleado: {
     tipoHorario: {
       nombre: string;
+      hora_entrada: string;
+      hora_salida: string;
     };
   };
-  plantel: string;
+  plantel: string | { nombre: string };
 }
 
 const ChecadaPage: React.FC = () => {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
-  const empleadoId = user?.empleadoId;
+const empleadoId = user?.empleadoId;
 
   const {
     checadas,
@@ -40,29 +46,24 @@ const ChecadaPage: React.FC = () => {
   const [tipoChecada, setTipoChecada] = useState("entrada");
   const [selectedPlantel, setSelectedPlantel] = useState("");
   const [checadasFiltradas, setChecadasFiltradas] = useState<Checada[]>([]);
-  const [fechaSeleccionada, setFechaSeleccionada] = useState<string>(() => {
+  const [fechaSeleccionada, setFechaSeleccionada] = useState(() => {
     const hoy = new Date();
     return hoy.toISOString().split("T")[0];
   });
-
   const [horaActual, setHoraActual] = useState(new Date());
-  const [tipoHorario, setTipoHorario] = useState<string | undefined>("");
-
-  const horarios = {
-    matutino: { entrada: "08:00", salida: "14:00" },
-    vespertino: { entrada: "14:00", salida: "20:00" },
-    nocturno: { entrada: "20:00", salida: "02:00" },
-  };
-
-  useEffect(() => {
-    if (user && user.empleado && user.empleado.tipoHorario) {
-      setTipoHorario(user.empleado.tipoHorario.nombre);
-    }
-  }, [user]);
+  const [tipoHorario, setTipoHorario] = useState<any>(null);
 
   useEffect(() => {
     getPlanteles();
   }, []);
+
+  useEffect(() => {
+    if (user?.tipoHorario) {
+      setTipoHorario(user.tipoHorario);
+    } else {
+      setTipoHorario(null);
+    }
+  }, [user]);
 
   useEffect(() => {
     const interval = setInterval(() => setHoraActual(new Date()), 1000);
@@ -70,56 +71,140 @@ const ChecadaPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && empleadoId) {
-      obtenerChecadasEmpleado(empleadoId);
-    }
+    const fetchChecadas = async () => {
+      if (!authLoading && isAuthenticated && empleadoId) {
+        try {
+          await obtenerChecadasEmpleado(empleadoId);
+        } catch (err) {
+          toast.error("Error al obtener las checadas.");
+          console.error("Error al obtener checadas:", err);
+        }
+      }
+    };
+    fetchChecadas();
   }, [authLoading, isAuthenticated, empleadoId]);
 
   useEffect(() => {
-    if (checadas.length > 0) {
-      const filtradas = checadas.filter((checada: Checada) => {
-        const fechaChecada = new Date(checada.hora).toISOString().split("T")[0];
-        return fechaChecada === fechaSeleccionada;
-      });
-      setChecadasFiltradas(filtradas);
-    } else {
-      setChecadasFiltradas([]);
-    }
+    const filtradas = checadas.filter((checada: Checada) => {
+      const fechaChecada = new Date(checada.hora).toISOString().split("T")[0];
+      return fechaChecada === fechaSeleccionada;
+    });
+    setChecadasFiltradas(filtradas);
   }, [checadas, fechaSeleccionada]);
 
-const isDentroHorario = (): boolean => {
-  if (!tipoHorario || !(tipoHorario.toLowerCase() in horarios)) return false;
 
-  const horario = horarios[tipoHorario.toLowerCase() as keyof typeof horarios];
-  const ahora = new Date();
-  const horaInicio = horario.entrada;
+useEffect(() => {
+  if (!latitude && !longitude && !geoError) {
+    Swal.fire({
+      title: "Permiso de ubicación requerido",
+      text: "Activa tu ubicación o permite el acceso desde el navegador para poder registrar checadas.",
+      icon: "info",
+      confirmButtonText: "Ok",
+      confirmButtonColor: "#3085d6",
+    });
+  }
+}, [latitude, longitude, geoError]);
 
-  if (!horaInicio) return false;
+const [ubicacionConfirmada, setUbicacionConfirmada] = useState(false);
 
-  const [horaInicioH, horaInicioM] = horaInicio.split(":").map(Number);
-  const horaReferencia = new Date();
-  horaReferencia.setHours(horaInicioH, horaInicioM, 0, 0);
+useEffect(() => {
+  if (latitude && longitude && !ubicacionConfirmada) {
+    Swal.fire({
+      icon: "success",
+      title: "Ubicación detectada",
+      text: "Has permitido el acceso a tu ubicación correctamente.",
+      confirmButtonColor: "#3085d6",
+    });
+    setUbicacionConfirmada(true);
+  }
+}, [latitude, longitude, ubicacionConfirmada]);
 
-  const diferenciaMin = Math.abs(ahora.getTime() - horaReferencia.getTime()) / 60000;
-
-  return diferenciaMin <= 30;
-};
 
 
 const handleRegistrarChecada = async () => {
+  const yaRegistroEntrada = checadasFiltradas.some((checada) => checada.tipo === "entrada");
+  const yaRegistroSalida = checadasFiltradas.some((checada) => checada.tipo === "salida");
+
+  if (tipoChecada === "entrada" && yaRegistroEntrada) {
+    return Swal.fire({
+      icon: "warning",
+      title: "Entrada ya registrada",
+      text: "Ya registraste entrada el día de hoy.",
+    });
+  }
+
+  if (tipoChecada === "salida" && yaRegistroSalida) {
+    return Swal.fire({
+      icon: "warning",
+      title: "Salida ya registrada",
+      text: "Ya registraste salida el día de hoy.",
+    });
+  }
+
   if (!latitude || !longitude) {
-    toast.error("No se pudo obtener la ubicación.");
-    return;
+    return Swal.fire({
+      icon: "warning",
+      title: "Ubicación no detectada",
+      text: "Debes permitir el acceso a la ubicación para registrar tu checada.",
+    });
   }
 
   if (!empleadoId) {
-    toast.error("ID de empleado inválido.");
-    return;
+    return Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "ID de empleado inválido.",
+    });
   }
 
   if (!selectedPlantel) {
-    toast.warning("Selecciona un plantel.");
-    return;
+    return Swal.fire({
+      icon: "warning",
+      title: "Plantel requerido",
+      text: "Selecciona un plantel.",
+    });
+  }
+
+  if (!tipoHorario) {
+    return Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "No tienes un tipo de horario asignado.",
+    });
+  }
+
+  const now = new Date();
+  const horaActual = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  let esTarde = false;
+  let esSalidaAntes = false;
+  let mensajeFinal = "";
+
+  if (tipoChecada === "entrada") {
+    const [h, m] = tipoHorario.hora_entrada.split(":").map(Number);
+    const horaEntrada = new Date(now);
+    horaEntrada.setHours(h, m, 0, 0);
+
+    const margenMinutos = 15;
+    const horaLimite = new Date(horaEntrada.getTime() + margenMinutos * 60000);
+
+    esTarde = now > horaLimite;
+
+    mensajeFinal = esTarde
+      ? `Entrada registrada a las ${horaActual}, entrada tarde.`
+      : `Entrada registrada a las ${horaActual}, a tiempo.`;
+  }
+
+  if (tipoChecada === "salida") {
+    const [h, m] = tipoHorario.hora_salida.split(":").map(Number);
+    const horaSalida = new Date(now);
+    horaSalida.setHours(h, m, 0, 0);
+
+    esSalidaAntes = now < horaSalida;
+
+    mensajeFinal = esSalidaAntes
+      ? `Salida registrada a las ${horaActual}, antes del horario.`
+      : `Salida registrada a las ${horaActual}, a tiempo.`;
   }
 
   const data = {
@@ -128,41 +213,39 @@ const handleRegistrarChecada = async () => {
     latitud: latitude,
     longitud: longitude,
     plantelId: selectedPlantel,
+    ...(tipoChecada === "entrada" && { esTarde }),
+    ...(tipoChecada === "salida" && { esSalidaAntes }),
   };
 
   try {
     await registrarChecada(data);
-    
-    if (tipoHorario) {
-      const horaReferencia = horarios[tipoHorario.toLowerCase() as keyof typeof horarios].entrada;
-      const ahora = new Date();
+    await obtenerChecadasEmpleado(empleadoId);
 
-      const [horaReferenciaH, horaReferenciaM] = horaReferencia.split(":").map(Number);
-      const horaReferenciaDate = new Date();
-      horaReferenciaDate.setHours(horaReferenciaH, horaReferenciaM, 0, 0);
-
-      const horaChecada = ahora.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-
-      const esTarde = ahora > horaReferenciaDate;
-      if (esTarde) {
-        toast.warning(`Llegaste tarde. Tu checada fue registrada a las ${horaChecada}.`);
-      } else {
-        toast.success(`Llegaste a tiempo. Tu checada fue registrada a las ${horaChecada}.`);
-      }
-    } else {
-      toast.success("Checada registrada exitosamente.");
-    }
-
-    obtenerChecadasEmpleado(empleadoId);
+    Swal.fire({
+      icon: "success",
+      title: tipoChecada === "entrada" ? "Entrada registrada" : "Salida registrada",
+      text: mensajeFinal,
+    });
   } catch (err) {
-    toast.error("Ocurrió un error al registrar.");
+    console.error("Error al registrar checada:", err);
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "No se pudo registrar la checada.",
+    });
   }
 };
 
+useEffect(() => {
+  const yaRegistroEntrada = checadasFiltradas.some((checada) => checada.tipo === "entrada");
+  const yaRegistroSalida = checadasFiltradas.some((checada) => checada.tipo === "salida");
 
+  if (yaRegistroEntrada && !yaRegistroSalida) {
+    setTipoChecada("salida");
+  } else if (!yaRegistroEntrada) {
+    setTipoChecada("entrada");
+  }
+}, [checadasFiltradas]);
 
 
 
@@ -171,143 +254,196 @@ const handleRegistrarChecada = async () => {
       ? "bg-green-600 hover:bg-green-700"
       : "bg-red-600 hover:bg-red-700";
 
+      
   return (
-    <div className="flex flex-col md:flex-row min-h-screen">
-      <MenuClient />
+<div className="flex flex-col md:flex-row min-h-screen">
+  <MenuClient />
+<div className="flex-1 relative flex flex-col items-center justify-center bg-blue-100 p-6 overflow-hidden">
 
-      <div className="flex-1 flex items-center justify-center bg-gray-50 p-6">
-        <div className="w-full max-w-3xl">
-          <ToastContainer position="top-right" autoClose={3000} />
+    <div className="w-full max-w-xl md:max-w-3xl relative z-10">
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-gray-800">
-            Checador de Personal
-          </h1>
+      <h1 className="text-3xl font-bold text-center mb-4 text-blue-900">
+        Checador de Personal
+      </h1>
 
-          <div className="text-center text-4xl font-semibold text-gray-800 tracking-wide mb-6">
-            {horaActual.toLocaleTimeString()}
-          </div>
+      <div className="flex flex-col items-center justify-center mb-6 space-y-2">
+        <FaRegClock className="w-16 h-16 animate-spin-slow text-blue-400 opacity-30" />
+<div className="flex flex-col items-center justify-center mb-6 space-y-1">
+  <div className="text-5xl font-semibold text-blue-900 bg-blue-100 px-10 py-3 rounded-lg shadow-md select-none">
+    {horaActual.toLocaleTimeString()}
+  </div>
+</div>
 
-          {tipoHorario ? (
-            <div className="text-center text-lg font-medium text-gray-600">
-              <p>
-                Tipo de Horario: <strong>{tipoHorario}</strong>
-              </p>
-            </div>
-          ) : (
-            <p className="text-center text-lg font-medium text-gray-600">
-              Cargando tipo de horario...
-            </p>
-          )}
 
-          <div className="bg-white shadow-xl rounded-xl p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1">
-                <label className="text-sm font-semibold text-gray-600 flex items-center gap-2 mb-1">
-                  <Clock className="w-4 h-4" /> Tipo de Checada
-                </label>
-                <select
-                  value={tipoChecada}
-                  onChange={(e) => setTipoChecada(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="entrada">Entrada</option>
-                  <option value="salida">Salida</option>
-                </select>
-              </div>
 
-              <div className="flex-1">
-                <label className="text-sm font-semibold text-gray-600 flex items-center gap-2 mb-1">
-                  <MapPin className="w-4 h-4" /> Plantel
-                </label>
-                <select
-                  value={selectedPlantel}
-                  onChange={(e) => setSelectedPlantel(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">Selecciona un plantel</option>
-                  {planteles.map((plantel: any) => (
-                    <option key={plantel._id} value={plantel._id}>
-                      {plantel.nombre}
-                    </option>
-                  ))}
-                </select>
 
-                {selectedPlantel && (
-                  <p className="text-sm text-gray-500 mt-1">
-                    Plantel seleccionado: <strong>{planteles.find((p: { _id: string; nombre: string }) => p._id === selectedPlantel)?.nombre}</strong>
-                  </p>
-                )}
-              </div>
-            </div>
+      </div>
 
-            <button
-              onClick={handleRegistrarChecada}
-              disabled={loading || !latitude || !longitude || !selectedPlantel}
-              className={`flex items-center justify-center gap-2 w-full py-3 rounded-md text-white text-lg transition ${loading ? "bg-gray-400 cursor-not-allowed" : colorClase}`}
-            >
-              {tipoChecada === "entrada" ? <LogIn /> : <LogOut />}
-              {loading ? "Registrando..." : "Checar"}
-            </button>
+      {tipoHorario ? (
+        <div className="text-center text-lg text-gray-600">
+          <p>
+            Tipo de Horario: <strong>{tipoHorario.nombre}</strong>
+          </p>
+          <p>
+            Entrada:{" "}
+            <strong>
+              {tipoHorario.hora_entrada
+                ? tipoHorario.hora_entrada
+                : "No asignada"}
+            </strong>{" "}
+            | Salida:{" "}
+            <strong>
+              {tipoHorario.hora_salida ? tipoHorario.hora_salida : "No asignada"}
+            </strong>
+          </p>
+        </div>
+      ) : (
+        <p className="text-center text-lg text-red-500">
+          No tienes un tipo de horario asignado.
+        </p>
+      )}
 
-            {(geoError || error) && (
-              <p className="text-red-600 font-medium text-center">
-                {geoError || error}
-              </p>
-            )}
-          </div>
+      <div className="mt-10 max-w-3xl mx-auto">
+        <div className="bg-white shadow-md rounded-xl p-6 border border-blue-100 space-y-6">
+          <div className="flex flex-col sm:flex-row gap-6">
+           <div className="flex-1">
+  <label className="block text-gray-700 font-semibold mb-2 text-sm flex items-center gap-2">
+    <Clock className="w-4 h-4 text-blue-500" /> Tipo de Checada
+  </label>
+  <div className={`w-full px-3 py-2 rounded-lg font-semibold ${tipoChecada === "entrada" ? "text-green-600 bg-green-100" : "text-red-600 bg-red-100"}`}>
+    {tipoChecada === "entrada" ? "Entrada" : "Salida"}
+  </div>
+</div>
 
-          <div className="bg-white mt-8 shadow-md rounded-xl p-6">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800 text-center">
-              Historial de Checadas
-            </h2>
 
-            <div className="mb-6 text-center">
-              <label className="font-medium text-gray-700 mr-2">
-                Filtrar por fecha:
+            <div className="flex-1">
+              <label className="block text-gray-700 font-semibold mb-2 text-sm flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-blue-500" /> Plantel
               </label>
-              <input
-                type="date"
-                value={fechaSeleccionada}
-                onChange={(e) => setFechaSeleccionada(e.target.value)}
-                className="border border-gray-300 p-2 rounded-md"
-              />
-            </div>
-
-            {checadasFiltradas.length === 0 ? (
-              <p className="text-gray-500 text-center">
-                No hay checadas registradas para esta fecha.
-              </p>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-                {checadasFiltradas.map((checada) => (
-                  <div
-                    key={checada._id}
-                    className="p-4 bg-white shadow-md rounded-lg border"
-                  >
-                    <p className="text-gray-700 font-semibold">
-                      <Clock className="inline mr-1 w-4 h-4" />
-                      {new Date(checada.hora).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </p>
-                    <p className={`capitalize font-medium ${checada.tipo === "entrada" ? "text-green-600" : "text-red-600"}`}>
-                      {checada.tipo}
-                    </p>
-                    <p className="text-sm text-gray-500 mt-1">
-                      📍 {checada.latitud.toFixed(5)}, {checada.longitud.toFixed(5)}
-                    </p>
-                    <p className="text-sm text-gray-600 mt-1">
-                      Tipo de Horario: <strong>{checada.empleado.tipoHorario.nombre}</strong>
-                    </p>
-                  </div>
+              <select
+                value={selectedPlantel}
+                onChange={(e) => setSelectedPlantel(e.target.value)}
+                className="w-full border border-blue-300 rounded-lg px-3 py-2 text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              >
+                <option value="">Selecciona un plantel</option>
+                {planteles.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.nombre}
+                  </option>
                 ))}
-              </div>
-            )}
+              </select>
+            </div>
           </div>
+
+          <button
+            onClick={handleRegistrarChecada}
+            disabled={loading || !latitude || !longitude || !selectedPlantel}
+            className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-white text-lg font-semibold shadow-md transition duration-300 ${
+              loading ? "bg-gray-400 cursor-not-allowed" : colorClase
+            }`}
+          >
+            {loading ? (
+              <>
+                <svg
+                  className="animate-spin h-5 w-5 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v8H4z"
+                  ></path>
+                </svg>
+                Registrando...
+              </>
+            ) : (
+              <>
+                {tipoChecada === "entrada" ? (
+                  <>
+                    <LogIn className="w-6 h-6" />
+                    Checar entrada
+                  </>
+                ) : (
+                  <>
+                    <LogOut className="w-6 h-6" />
+                    Checar salida
+                  </>
+                )}
+              </>
+            )}
+          </button>
+
+          {(geoError || error) && (
+            <p className="text-red-600 text-center font-medium">{geoError || error}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-10 max-w-3xl mx-auto">
+        <div className="bg-white shadow-md rounded-xl p-6 border border-blue-100">
+          <div className="mb-6">
+            <label className="block text-gray-700 font-semibold mb-2 text-sm">
+              Seleccionar fecha:
+            </label>
+            <input
+              type="date"
+              value={fechaSeleccionada}
+              onChange={(e) => setFechaSeleccionada(e.target.value)}
+              className="w-full border border-blue-300 rounded-lg px-4 py-2 text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            />
+          </div>
+
+          <h2 className="text-2xl font-bold text-blue-900 mb-4 text-center">
+            Historial de Checadas
+          </h2>
+
+          <ul className="divide-y divide-blue-100 rounded-lg bg-blue-50">
+            {checadasFiltradas.length === 0 ? (
+              <li className="p-6 text-blue-500 text-center">No hay registros para esta fecha.</li>
+            ) : (
+              checadasFiltradas.map((checada) => (
+                <li
+                  key={checada._id}
+                  className="flex justify-between items-center p-4 hover:bg-blue-100 transition"
+                >
+                  <div className="flex items-center gap-4">
+                    {checada.tipo === "entrada" ? (
+                      <LogIn className="text-green-500 w-6 h-6" />
+                    ) : (
+                      <LogOut className="text-red-500 w-6 h-6" />
+                    )}
+                    <div>
+                      <p className="font-semibold text-blue-800">
+                        {checada.tipo.charAt(0).toUpperCase() + checada.tipo.slice(1)}
+                      </p>
+                      <p className="text-sm text-blue-600">
+                        {checada.plantel?.nombre || "Sin plantel"}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm text-blue-500 font-medium">
+                    {new Date(checada.hora).toLocaleTimeString()}
+                  </span>
+                </li>
+              ))
+            )}
+          </ul>
         </div>
       </div>
     </div>
+  </div>
+</div>
+
   );
 };
 

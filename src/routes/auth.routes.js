@@ -5,7 +5,7 @@ import {
   logout,
   profile,
   verifyToken,
-  asociarUsuariosConEmpleados, 
+  assignUserToEmployee, 
   
 } from "../controllers/auth.controller.js";
 import { authRequired } from "../middlewares/validatetoken.js";
@@ -20,6 +20,6 @@ router.post("/logout", logout);
 router.get("/profile", authRequired, profile);
 router.get("/verify", verifyToken);
 
-router.patch("/asociar-empleados", asociarUsuariosConEmpleados);
+router.patch("/asociar-empleados", assignUserToEmployee);
 
 export default router;

@@ -1,47 +1,82 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import leonImg from "../assets/leon.png";
+import gifAnimation from "../assets/gifLeon.gif";
+import { FaRegClock } from "react-icons/fa";
+
+function DigitalClock() {
+  const [time, setTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatTime = (date: Date) =>
+    date.toLocaleTimeString("es-MX", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+
+  return (
+    <div className="flex items-center gap-3 text-blue-700 bg-white/90 px-6 py-3 rounded-lg shadow-md w-fit border border-blue-300">
+      <FaRegClock className="text-2xl animate-pulse" />
+      <div className="text-xl font-semibold tracking-widest font-mono">
+        {formatTime(time)}
+      </div>
+    </div>
+  );
+}
 
 function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-blue-900 flex items-center justify-center px-4">
-      <div className="relative w-full max-w-6xl bg-gradient-to-r from-gray-900 to-blue-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row items-center">
+    <div className="relative min-h-screen bg-gradient-to-br from-blue-100 via-blue-200 to-blue-300 flex items-center justify-center px-4 overflow-hidden">
+      <div className="absolute z-0 w-80 h-80 bg-blue-400 rounded-full opacity-30 top-10 left-[-100px] blur-3xl animate-pulse"></div>
+      <div className="absolute z-0 w-96 h-96 bg-blue-500 rounded-full opacity-30 bottom-[-120px] right-[-80px] blur-2xl animate-pulse"></div>
 
-        <div className="w-full md:w-1/2 p-10 md:p-16 text-white space-y-6 z-10">
-         
-          <h2 className="text-3xl font-bold">USAG</h2>
-          <p className="text-gray-300">
-          Colegio de San Andrés de Guanajuato tiene la finalidad de conservar, incrementar y transmitir el conocimiento y la cultura a través de la formación de profesionistas, docentes e investigadores, impulsando la práctica de la investigación científica.          </p>
+   <div className="relative z-10 backdrop-blur-md rounded-2xl shadow-lg overflow-hidden w-full max-w-6xl flex flex-col md:flex-row items-center justify-between gap-10 px-6 py-12 md:py-20">
+  {/* Contenido textual */}
+  <div className="w-full md:w-1/2 space-y-6">
+    <h1 className="text-5xl font-extrabold text-blue-900 tracking-tight drop-shadow-md">
+      Sistema de Checador USAG
+    </h1>
+    <p className="text-gray-800 text-lg leading-relaxed font-medium">
+      Controla la asistencia del{" "}
+      <strong className="text-blue-800">
+        Colegio San Andrés de Guanajuato
+      </strong>{" "}
+      de forma precisa, segura y eficiente.
+    </p>
 
-     
-          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
-            <Link
-              to="/login"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl text-lg font-semibold shadow-md transition"
-            >
-              Iniciar Sesión
-            </Link>
-            <Link
-              to="/register"
-              className="bg-white border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-xl text-lg font-semibold transition"
-            >
-              Registrarse
-            </Link>
-          </div>
-        </div>
+    <DigitalClock />
 
-        <div className="w-full md:w-1/2 hidden md:block relative">
-          <div className="absolute inset-0 z-0 bg-gradient-to-t from-blue-600/40 to-transparent rounded-bl-[80px] rounded-tl-[80px]"></div>
-          <div className="w-full h-full overflow-hidden rounded-bl-[80px] rounded-tl-[80px] z-10 relative">
-            <img
-              src={leonImg}
-              alt="Imagen decorativa"
-              className="object-cover w-full h-full"
-            />
-          </div>
-        </div>
+    <div className="flex flex-col sm:flex-row gap-4 pt-4">
+      <Link
+        to="/login"
+        className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition shadow-md hover:shadow-xl"
+      >
+        Iniciar Sesión
+      </Link>
+      <Link
+        to="/register"
+        className="border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-6 py-3 rounded-lg font-medium transition shadow-md hover:shadow-xl"
+      >
+        Registrarse
+      </Link>
+    </div>
+  </div>
 
-      </div>
+  {/* Imagen animada ilustrativa */}
+  <div className="w-full md:w-1/2 flex items-center justify-center relative">
+    <div className="absolute -inset-10 bg-gradient-to-br from-blue-300/20 to-blue-100/10 rounded-full blur-2xl z-0 animate-pulse"></div>
+    <img
+      src={gifAnimation}
+      alt="Animación USAG"
+      className="relative z-10 w-80 h-80 object-contain animate-float"
+    />
+  </div>
+</div>
+
     </div>
   );
 }

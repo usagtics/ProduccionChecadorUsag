@@ -13,7 +13,6 @@ export const postChecadaRequest = async (data) => {
   }
 };
 
-// Solicitar las checadas de un empleado por su ID
 export const getChecadasRequest = async (empleadoId) => {
   try {
     const response = await axios.get(`${API_URL}/checadas/${empleadoId}`);
@@ -24,10 +23,9 @@ export const getChecadasRequest = async (empleadoId) => {
   }
 };
 
-// Solicitar el reporte de checadas con parámetros opcionales (filtros)
 export const getReporteChecadasRequest = async (params = {}) => {
   try {
-    return axios.get(`${API_URL}/reporte`, { params }); // Cambiado de /checadas/reporte a /reporte
+    return axios.get(`${API_URL}/reporte`, { params }); 
     return response.data;
   } catch (error) {
     console.error("Error al obtener reporte de checadas:", error);

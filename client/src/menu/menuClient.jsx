@@ -1,33 +1,41 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
-  HiArrowSmRight,
   HiChartPie,
+  HiArrowSmRight,
   HiInbox,
   HiShoppingBag,
   HiTable,
   HiUser,
-  HiViewBoards
+  HiViewBoards,
 } from "react-icons/hi";
 
 function MenuClient() {
   return (
-    <div className="w-68 h-screen bg-gradient-to-b from-blue-900 to-blue-400 text-white flex flex-col">
-      <div className="px-4">
+    <aside className="w-72 h-screen bg-gradient-to-b from-blue-900 to-blue-600 text-white flex flex-col shadow-lg">
+      <div className="px-6 py-8 flex flex-col gap-4">
         <Link
           to="/checadas"
-          className="flex items-center p-3 hover:bg-blue-400 rounded-md"
+          className="flex items-center gap-4 px-4 py-3 rounded-md hover:bg-blue-500 transition"
+          aria-label="Ir a Checadas"
         >
-          <HiChartPie className="mr-3 text-xl" />
-          Checar
+          <HiChartPie className="text-2xl" />
+          <span className="text-lg font-semibold">Checar</span>
+          <HiArrowSmRight className="ml-auto text-xl" />
         </Link>
 
 
-
-
- 
+        <Link
+          to="/profile"
+          className="flex items-center gap-4 px-4 py-3 rounded-md hover:bg-blue-500 transition"
+          aria-label="Ir a Perfil"
+        >
+          <HiUser className="text-2xl" />
+          <span className="text-lg font-semibold">Perfil</span>
+          <HiArrowSmRight className="ml-auto text-xl" />
+        </Link>
       </div>
-    </div>
+    </aside>
   );
 }
 

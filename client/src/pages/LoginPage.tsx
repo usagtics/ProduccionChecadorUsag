@@ -34,6 +34,15 @@ function LoginPage() {
     }
   }, [isAuthenticated, user, navigate]);
 
+  useEffect(() => {
+  const timeout = setTimeout(() => {
+    navigate("/");
+  }, 1 * 60 * 1000); 
+
+  return () => clearTimeout(timeout); 
+}, [navigate]);
+
+
   return (
     <div className="relative flex h-screen items-center justify-center bg-gradient-to-br from-blue-300 via-blue-500 to-blue-700 overflow-hidden">
       {[...Array(4)].map((_, i) => (

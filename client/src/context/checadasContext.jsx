@@ -1,7 +1,5 @@
-// context/checadasContext.jsx
 import React, { createContext, useContext, useState } from 'react';
-import axios from 'axios';  
-import { postChecadaRequest, getChecadasRequest } from "../api/checadas";  // Asegúrate de que esta importación sea correcta
+import { postChecadaRequest, getChecadasRequest } from "../api/checadas";
 
 const ChecadasContext = createContext();
 
@@ -14,20 +12,19 @@ export const ChecadasProvider = ({ children }) => {
 
   const registrarChecada = async (data) => {
     try {
-      const res = await postChecadaRequest(data); 
+      const res = await postChecadaRequest(data);
       return res.data;
     } catch (error) {
-      console.error("Error al registrar checada:", error.response.data);
+      console.error("Error al registrar checada:", error.response?.data || error.message);
       throw error;
     }
   };
 
-  
   const obtenerChecadasEmpleado = async (empleadoId) => {
     try {
       setLoading(true);
       setError(null);
-      const res = await getChecadasRequest(empleadoId); 
+      const res = await getChecadasRequest(empleadoId);
       setChecadas(res.data);
     } catch (err) {
       setError("Error al obtener las checadas");

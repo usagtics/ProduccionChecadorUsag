@@ -74,18 +74,24 @@ export const registrarChecada = async (req, res) => {
 
     const ahora = dayjs();
     let tarde = false;
+if (tipo === "entrada" && (empleado.tipoHorario.entrada || empleado.tipoHorario.hora_entrada)) {
+  const entradaStr = empleado.tipoHorario.entrada || empleado.tipoHorario.hora_entrada;
+  const [h, m] = entradaStr.split(":");
+  const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
+const horaEsperadaConTolerancia = horaEsperada.add(15, "minute");
+tarde = ahora.isAfter(horaEsperadaConTolerancia);
+}
 
-    if (tipo === "entrada" && empleado.tipoHorario.entrada) {
-      const [h, m] = empleado.tipoHorario.entrada.split(":");
-      const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
-      tarde = ahora.isAfter(horaEsperada);
-    }
+if (tipo === "salida" && (empleado.tipoHorario.salida || empleado.tipoHorario.hora_salida)) {
+  const salidaStr = empleado.tipoHorario.salida || empleado.tipoHorario.hora_salida;
+  const [h, m] = salidaStr.split(":");
+  const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
 
-    if (tipo === "salida" && empleado.tipoHorario.salida) {
-      const [h, m] = empleado.tipoHorario.salida.split(":");
-      const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
-      tarde = ahora.isBefore(horaEsperada);
-    }
+
+  tarde = ahora.isBefore(horaEsperada);
+}
+
+
 
     const nuevaChecada = await Checada.create({
       empleado: empleadoId,
@@ -118,11 +124,16 @@ export const listarChecadas = async (req, res) => {
       .sort({ hora: -1 })
       .populate({
         path: "empleado",
-        select: "name tipoHorario", 
+        select: "name email tipoHorario",
         populate: {
           path: "tipoHorario",
           select: "nombre entrada salida",
         },
+        
+      })
+      .populate({
+        path: "plantel", 
+        select: "nombre",
       });
 
     res.json(checadas);
@@ -130,6 +141,8 @@ export const listarChecadas = async (req, res) => {
     res.status(500).json({ message: "Error al obtener checadas" });
   }
 };
+
+
 
 export const generarReporteChecadas = async (req, res) => {
   try {
@@ -156,7 +169,7 @@ export const generarReporteChecadas = async (req, res) => {
       .sort({ hora: 1 })
       .populate({
         path: 'empleado',  
-        select: 'name tipoHorario',  
+        select: 'name email tipoHorario',  
         populate: {
           path: 'tipoHorario',  
           select: 'nombre entrada salida', 

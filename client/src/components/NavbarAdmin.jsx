@@ -1,49 +1,45 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import usaggLogo from "../assets/usagg.png"; 
 
-function NavbarAdmin() {
+
+function Navbar() {
   const { isAuthenticated, logout, user } = useAuth();
-  console.log("User desde NavbarAdmin:", user); 
 
   return (
-    <nav className="bg-gradient-to-b from-blue-900 to-blue-400 text-white flex justify-between items-center py-4 px-8 shadow-md">
-      <Link to={isAuthenticated ? "/employees" : "/"} className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold text-white">Admin Panel</h1>
-        
+    <nav className=" bg-gradient-to-r from-blue-400 via-blue-600 to-blue-900 shadow-lg py-4 px-8 flex items-center justify-between text-white font-sans">
+     <Link className="flex items-center space-x-3 hover:opacity-90 transition">
+        <img
+          src={usaggLogo}
+          alt="USAGG Logo"
+          className="w-20 h-10 shadow-md object-cover"
+        />
+        <div className="text-1xl font-extrabold text-white-900 tracking-tight drop-shadow-md">
+          Universidad San Andrés de Guanajuato
+        </div>
       </Link>
-      
-      
 
-      <ul className="flex gap-x-6 items-center text-white font-medium">
+      {/* Navigation links */}
+      <ul className="hidden md:flex items-center gap-8 text-base font-medium">
         {isAuthenticated ? (
           <>
-              <li className="text-sm">
-           <span className="font-semibold">{user?.username}</span>
-              </li>
-        
-          
+            <li>
+              Bienvenido,{" "}
+              <span className="font-semibold">{user?.name}</span>
+            </li>
             <li>
               <button
                 onClick={logout}
-                className="text-red-300 hover:text-red-500"
+                className="bg-white text-blue-700 hover:bg-blue-100 transition rounded-md px-5 py-2 shadow-md font-semibold"
+                aria-label="Cerrar sesión"
               >
-                Logout
+                Cerrar sesión
               </button>
-         
             </li>
-            
           </>
         ) : (
           <>
-          
-            <li>
-              <Link to="/login" className="hover:underline">Login</Link>
-            </li>
-            <li>
-              <Link to="/register" className="hover:underline">Register</Link>
-            </li>
-            
           </>
         )}
       </ul>
@@ -51,4 +47,4 @@ function NavbarAdmin() {
   );
 }
 
-export default NavbarAdmin;
+export default Navbar;
