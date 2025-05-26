@@ -9,7 +9,7 @@ const checadaSchema = new mongoose.Schema({
   },
   tipo: {
     type: String,
-    enum: ['entrada', 'salida'], 
+    enum: ['entrada', 'salida'],
     required: true,
   },
   latitud: {
@@ -31,14 +31,18 @@ const checadaSchema = new mongoose.Schema({
   },
   tipoHorario: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "TipoHorario", 
+    ref: "TipoHorario",
     required: true,
   },
   hora: {
     type: Date,
     required: true,
+  },
+  fotoUrl: {
+    type: String, // Aquí se guardará la URL del archivo en Firebase, Cloudinary o S3
   }
 }, { timestamps: true });
+
 
 const Checada = mongoose.model('Checada', checadaSchema);
 

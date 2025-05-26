@@ -12,9 +12,7 @@ function ProtectedRoute() {
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
-  if (isAdmin && location.pathname === '/tasks') {
-    return <Navigate to="/employees" replace />;
-  }
+
 
   return <Outlet />;
 }

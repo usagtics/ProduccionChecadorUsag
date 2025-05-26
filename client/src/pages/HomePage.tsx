@@ -45,7 +45,7 @@ function HomePage() {
       <strong className="text-blue-800">
         Colegio San Andrés de Guanajuato
       </strong>{" "}
-      de forma precisa, segura y eficiente.
+      de forma precisa.
     </p>
 
     <DigitalClock />

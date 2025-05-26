@@ -7,7 +7,7 @@ import Empleado from "../models/empleados.model.js";
 
 export const registrarChecada = async (req, res) => {
   try {
-    const { latitud, longitud, plantelId, empleadoId } = req.body;
+    const { latitud, longitud, plantelId, empleadoId, fotoUrl} = req.body;
 
     if (
       !latitud || !longitud || !plantelId || !empleadoId ||
@@ -102,6 +102,7 @@ if (tipo === "salida" && (empleado.tipoHorario.salida || empleado.tipoHorario.ho
       tarde,
       hora: ahora.toDate(),
       tipoHorario: empleado.tipoHorario._id,
+      fotoUrl,
     });
 
     return res.status(201).json({
