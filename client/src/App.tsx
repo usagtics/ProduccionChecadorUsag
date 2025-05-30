@@ -41,12 +41,12 @@ function App() {
                     <Routes>
                       <Route path="/" element={<HomePage />} />
                       <Route path="/login" element={<LoginPage />} />
-                      <Route path="/register" element={<RegisterPage />} />
 
 
                       <Route element={<ProtectedRoute />}>
                         <Route path="/tasks" element={<TaskPage />} />
                         <Route path="/add-task" element={<TasksFormPage />} />
+                       <Route path="/register" element={<RegisterPage />} />
 
                         <Route path="/tasks/:id" element={<TasksFormPage />} />
                         <Route path="/profile" element={<ProfilePage />} />

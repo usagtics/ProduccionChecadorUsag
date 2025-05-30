@@ -7,11 +7,13 @@ import Empleado from "../models/empleados.model.js";
 
 export const registrarChecada = async (req, res) => {
   try {
-    const { latitud, longitud, plantelId, empleadoId, fotoUrl} = req.body;
+    const { latitud, longitud, plantelId, empleadoId } = req.body;
+
+    const fotoUrl = req.file ? `/uploads/${req.file.filename}` : null;
 
     if (
       !latitud || !longitud || !plantelId || !empleadoId ||
-      typeof latitud !== "number" || typeof longitud !== "number"
+      isNaN(Number(latitud)) || isNaN(Number(longitud))
     ) {
       return res.status(400).json({ message: "Todos los campos son obligatorios y deben ser válidos." });
     }
@@ -26,11 +28,11 @@ export const registrarChecada = async (req, res) => {
     }
 
     const distancia = getDistance(
-      { latitude: latitud, longitude: longitud },
+      { latitude: Number(latitud), longitude: Number(longitud) },
       { latitude: plantel.latitud, longitude: plantel.longitud }
     );
 
-    const RANGO_MAX_METROS = 30;
+    const RANGO_MAX_METROS = 800;
     if (distancia > RANGO_MAX_METROS) {
       return res.status(400).json({
         message: "El empleado está fuera del alcance del plantel.",
@@ -74,24 +76,21 @@ export const registrarChecada = async (req, res) => {
 
     const ahora = dayjs();
     let tarde = false;
-if (tipo === "entrada" && (empleado.tipoHorario.entrada || empleado.tipoHorario.hora_entrada)) {
-  const entradaStr = empleado.tipoHorario.entrada || empleado.tipoHorario.hora_entrada;
-  const [h, m] = entradaStr.split(":");
-  const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
-const horaEsperadaConTolerancia = horaEsperada.add(15, "minute");
-tarde = ahora.isAfter(horaEsperadaConTolerancia);
-}
 
-if (tipo === "salida" && (empleado.tipoHorario.salida || empleado.tipoHorario.hora_salida)) {
-  const salidaStr = empleado.tipoHorario.salida || empleado.tipoHorario.hora_salida;
-  const [h, m] = salidaStr.split(":");
-  const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
+    if (tipo === "entrada" && (empleado.tipoHorario.entrada || empleado.tipoHorario.hora_entrada)) {
+      const entradaStr = empleado.tipoHorario.entrada || empleado.tipoHorario.hora_entrada;
+      const [h, m] = entradaStr.split(":");
+      const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
+      const horaEsperadaConTolerancia = horaEsperada.add(15, "minute");
+      tarde = ahora.isAfter(horaEsperadaConTolerancia);
+    }
 
-
-  tarde = ahora.isBefore(horaEsperada);
-}
-
-
+    if (tipo === "salida" && (empleado.tipoHorario.salida || empleado.tipoHorario.hora_salida)) {
+      const salidaStr = empleado.tipoHorario.salida || empleado.tipoHorario.hora_salida;
+      const [h, m] = salidaStr.split(":");
+      const horaEsperada = hoy.set("hour", Number(h)).set("minute", Number(m)).set("second", 0);
+      tarde = ahora.isBefore(horaEsperada);
+    }
 
     const nuevaChecada = await Checada.create({
       empleado: empleadoId,

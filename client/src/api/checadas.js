@@ -4,7 +4,11 @@ import axios from "axios";
 const API_URL = "http://localhost:4000/api"; 
 
 export const postChecadaRequest = (data) => {
-  return axios.post(`${API_URL}/checadas`, data);  
+  return axios.post(`${API_URL}/checadas`, data, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
 };
 
 export const getChecadasRequest = (empleadoId) => {

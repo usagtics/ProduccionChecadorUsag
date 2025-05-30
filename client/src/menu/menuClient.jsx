@@ -24,16 +24,18 @@ function MenuClient() {
           <HiArrowSmRight className="ml-auto text-xl" />
         </Link>
 
+{/*
+<Link
+  to="/profile"
+  className="flex items-center gap-4 px-4 py-3 rounded-md hover:bg-blue-500 transition"
+  aria-label="Ir a Perfil"
+>
+  <HiUser className="text-2xl" />
+  <span className="text-lg font-semibold">Perfil</span>
+  <HiArrowSmRight className="ml-auto text-xl" />
+</Link>
+*/}
 
-        <Link
-          to="/profile"
-          className="flex items-center gap-4 px-4 py-3 rounded-md hover:bg-blue-500 transition"
-          aria-label="Ir a Perfil"
-        >
-          <HiUser className="text-2xl" />
-          <span className="text-lg font-semibold">Perfil</span>
-          <HiArrowSmRight className="ml-auto text-xl" />
-        </Link>
       </div>
     </aside>
   );

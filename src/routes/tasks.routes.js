@@ -12,7 +12,6 @@ import {createTaskSchema} from "../schemas/task.schema.js";
 
 const router = Router();
 
-// 🔹 Corregida la ruta POST (eliminar ":id")
 router.post(
   '/tasks', 
  authRequired,

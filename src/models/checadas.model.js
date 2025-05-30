@@ -39,7 +39,7 @@ const checadaSchema = new mongoose.Schema({
     required: true,
   },
   fotoUrl: {
-    type: String, // Aquí se guardará la URL del archivo en Firebase, Cloudinary o S3
+    type: String, 
   }
 }, { timestamps: true });
 

@@ -1,5 +1,4 @@
-// ChecadaPage.tsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useChecadas } from "../context/checadasContext";
 import { useGeolocation } from "../hooks/useGeolocation";
@@ -9,7 +8,10 @@ import MenuClient from "../menu/menuClient";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Swal from "sweetalert2";
-import { FaRegClock } from "react-icons/fa"; 
+import { FaRegClock } from "react-icons/fa";
+import { getDistance } from 'geolib';
+
+ 
 
 
 interface Checada {
@@ -52,10 +54,72 @@ const empleadoId = user?.empleadoId;
   });
   const [horaActual, setHoraActual] = useState(new Date());
   const [tipoHorario, setTipoHorario] = useState<any>(null);
+ const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+const horaEntrada = new Date(); // Aquí deberías asignar la hora de entrada real
+horaEntrada.setHours(9);
+horaEntrada.setMinutes(0);
+
+horaEntrada.setHours(9);
+horaEntrada.setMinutes(0);
+
+const esTarde = horaActual > horaEntrada;
+
+ useEffect(() => {
+    const initCamera = async () => {
+      try {
+        const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (videoRef.current) {
+          videoRef.current.srcObject = mediaStream;
+        }
+        setStream(mediaStream);
+      } catch (error) {
+        console.error("No se pudo acceder a la cámara:", error);
+      }
+    };
+
+    initCamera();
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
+
+    const capturarFoto = (): Blob | null => {
+    if (!canvasRef.current || !videoRef.current) return null;
+    const canvas = canvasRef.current;
+    const video = videoRef.current;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataURL = canvas.toDataURL("image/jpeg");
+
+    // Convertir base64 a Blob
+    const byteString = atob(dataURL.split(",")[1]);
+    const mimeString = dataURL.split(",")[0].split(":")[1].split(";")[0];
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([ab], { type: mimeString });
+  };
 
   useEffect(() => {
     getPlanteles();
   }, []);
+useEffect(() => {
+  if (latitude !== undefined && longitude !== undefined) {
+    console.log("Latitud:", latitude);
+    console.log("Longitud:", longitude);
+  }
+}, [latitude, longitude]);
 
   useEffect(() => {
     if (user?.tipoHorario) {
@@ -120,7 +184,6 @@ useEffect(() => {
 }, [latitude, longitude, ubicacionConfirmada]);
 
 
-
 const handleRegistrarChecada = async () => {
   const yaRegistroEntrada = checadasFiltradas.some((checada) => checada.tipo === "entrada");
   const yaRegistroSalida = checadasFiltradas.some((checada) => checada.tipo === "salida");
@@ -132,7 +195,6 @@ const handleRegistrarChecada = async () => {
       text: "Ya registraste entrada el día de hoy.",
     });
   }
-
   if (tipoChecada === "salida" && yaRegistroSalida) {
     return Swal.fire({
       icon: "warning",
@@ -140,7 +202,7 @@ const handleRegistrarChecada = async () => {
       text: "Ya registraste salida el día de hoy.",
     });
   }
-
+  
   if (!latitude || !longitude) {
     return Swal.fire({
       icon: "warning",
@@ -157,11 +219,14 @@ const handleRegistrarChecada = async () => {
     });
   }
 
-  if (!selectedPlantel) {
+  // Buscar el objeto completo del plantel por ID
+  const plantelObjeto = planteles.find(p => p._id === selectedPlantel);
+
+  if (!plantelObjeto || !plantelObjeto._id || !plantelObjeto.latitud || !plantelObjeto.longitud) {
     return Swal.fire({
       icon: "warning",
-      title: "Plantel requerido",
-      text: "Selecciona un plantel.",
+      title: "Plantel no válido",
+      text: "Selecciona un plantel válido antes de registrar la checada.",
     });
   }
 
@@ -173,9 +238,46 @@ const handleRegistrarChecada = async () => {
     });
   }
 
+  // Logs para depuración
+  console.log("Coordenadas usuario:", latitude, longitude);
+  console.log("Coordenadas plantel:", plantelObjeto.latitud, plantelObjeto.longitud);
+
+  // Validar que latitud y longitud del usuario y plantel sean números válidos
+  const latUser = Number(latitude);
+  const lngUser = Number(longitude);
+  const latPlantel = Number(plantelObjeto.latitud);
+  const lngPlantel = Number(plantelObjeto.longitud);
+
+  if (
+    isNaN(latUser) || isNaN(lngUser) ||
+    isNaN(latPlantel) || isNaN(lngPlantel)
+  ) {
+    return Swal.fire({
+      icon: "error",
+      title: "Error en coordenadas",
+      text: "Las coordenadas del usuario o del plantel no son válidas.",
+    });
+  }
+
+  // Calcular distancia solo si coordenadas válidas
+  const distancia = getDistance(
+    { latitude: latUser, longitude: lngUser },
+    { latitude: latPlantel, longitude: lngPlantel }
+  );
+
+  console.log("Distancia calculada (frontend):", distancia, "metros");
+
+  if (distancia > 600) {
+    return Swal.fire({
+      icon: "warning",
+      title: "Fuera del rango permitido",
+      text: `Estás a ${distancia} metros del plantel. Activa el GPS o acércate más.`,
+    });
+  }
+
+
   const now = new Date();
   const horaActual = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
   let esTarde = false;
   let esSalidaAntes = false;
   let mensajeFinal = "";
@@ -184,12 +286,9 @@ const handleRegistrarChecada = async () => {
     const [h, m] = tipoHorario.hora_entrada.split(":").map(Number);
     const horaEntrada = new Date(now);
     horaEntrada.setHours(h, m, 0, 0);
-
     const margenMinutos = 15;
     const horaLimite = new Date(horaEntrada.getTime() + margenMinutos * 60000);
-
     esTarde = now > horaLimite;
-
     mensajeFinal = esTarde
       ? `Entrada registrada a las ${horaActual}, entrada tarde.`
       : `Entrada registrada a las ${horaActual}, a tiempo.`;
@@ -199,26 +298,41 @@ const handleRegistrarChecada = async () => {
     const [h, m] = tipoHorario.hora_salida.split(":").map(Number);
     const horaSalida = new Date(now);
     horaSalida.setHours(h, m, 0, 0);
-
     esSalidaAntes = now < horaSalida;
-
     mensajeFinal = esSalidaAntes
       ? `Salida registrada a las ${horaActual}, antes del horario.`
       : `Salida registrada a las ${horaActual}, a tiempo.`;
   }
 
-  const data = {
-    empleadoId,
-    tipo: tipoChecada,
-    latitud: latitude,
-    longitud: longitude,
-    plantelId: selectedPlantel,
-    ...(tipoChecada === "entrada" && { esTarde }),
-    ...(tipoChecada === "salida" && { esSalidaAntes }),
-  };
-
   try {
-    await registrarChecada(data);
+    const fotoBlob = await capturarFoto();
+    if (!fotoBlob) {
+      return Swal.fire({
+        icon: "error",
+        title: "Error de cámara",
+        text: "No se pudo capturar la foto.",
+      });
+    }
+
+    const formData = new FormData();
+    console.log("empleadoId:", empleadoId);
+console.log("empleadoId typeof:", typeof empleadoId);
+
+formData.append("empleadoId", empleadoId._id);
+    formData.append("tipo", tipoChecada);
+    formData.append("latitud", latUser.toString());
+    formData.append("longitud", lngUser.toString());
+    formData.append("plantelId", plantelObjeto._id);
+    formData.append("foto", fotoBlob, "checada.jpg");
+
+    if (tipoChecada === "entrada") {
+      formData.append("esTarde", esTarde.toString());
+    }
+    if (tipoChecada === "salida") {
+      formData.append("esSalidaAntes", esSalidaAntes.toString());
+    }
+
+    await registrarChecada(formData);
     await obtenerChecadasEmpleado(empleadoId);
 
     Swal.fire({
@@ -226,6 +340,7 @@ const handleRegistrarChecada = async () => {
       title: tipoChecada === "entrada" ? "Entrada registrada" : "Salida registrada",
       text: mensajeFinal,
     });
+
   } catch (err) {
     console.error("Error al registrar checada:", err);
     Swal.fire({
@@ -235,6 +350,14 @@ const handleRegistrarChecada = async () => {
     });
   }
 };
+
+
+
+
+
+
+
+
 
 useEffect(() => {
   const yaRegistroEntrada = checadasFiltradas.some((checada) => checada.tipo === "entrada");
@@ -320,7 +443,7 @@ useEffect(() => {
               <label className="block text-gray-700 font-semibold mb-2 text-sm flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-blue-500" /> Plantel
               </label>
-              <select
+             <select
                 value={selectedPlantel}
                 onChange={(e) => setSelectedPlantel(e.target.value)}
                 className="w-full border border-blue-300 rounded-lg px-3 py-2 text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -332,8 +455,25 @@ useEffect(() => {
                   </option>
                 ))}
               </select>
+
             </div>
           </div>
+    <div className="mt-6 flex flex-col items-center justify-center gap-4">
+ <div className="w-full max-w-md">
+  <video
+    ref={videoRef}
+    autoPlay
+    className="rounded-lg w-full aspect-video object-cover"
+  />
+  <canvas ref={canvasRef} style={{ display: "none" }} />
+</div>
+
+
+
+
+  {/* Canvas oculto */}
+  <canvas ref={canvasRef} className="hidden" />
+</div>
 
           <button
             onClick={handleRegistrarChecada}
@@ -402,6 +542,8 @@ useEffect(() => {
               className="w-full border border-blue-300 rounded-lg px-4 py-2 text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
+   
+
 
           <h2 className="text-2xl font-bold text-blue-900 mb-4 text-center">
             Historial de Checadas
