@@ -202,7 +202,7 @@ const handleRegistrarChecada = async () => {
       text: "Ya registraste salida el día de hoy.",
     });
   }
-  
+
   if (!latitude || !longitude) {
     return Swal.fire({
       icon: "warning",
@@ -219,9 +219,7 @@ const handleRegistrarChecada = async () => {
     });
   }
 
-  // Buscar el objeto completo del plantel por ID
-  const plantelObjeto = planteles.find(p => p._id === selectedPlantel);
-
+  const plantelObjeto = planteles.find((p) => p._id === selectedPlantel);
   if (!plantelObjeto || !plantelObjeto._id || !plantelObjeto.latitud || !plantelObjeto.longitud) {
     return Swal.fire({
       icon: "warning",
@@ -242,7 +240,6 @@ const handleRegistrarChecada = async () => {
   console.log("Coordenadas usuario:", latitude, longitude);
   console.log("Coordenadas plantel:", plantelObjeto.latitud, plantelObjeto.longitud);
 
-  // Validar que latitud y longitud del usuario y plantel sean números válidos
   const latUser = Number(latitude);
   const lngUser = Number(longitude);
   const latPlantel = Number(plantelObjeto.latitud);
@@ -259,7 +256,6 @@ const handleRegistrarChecada = async () => {
     });
   }
 
-  // Calcular distancia solo si coordenadas válidas
   const distancia = getDistance(
     { latitude: latUser, longitude: lngUser },
     { latitude: latPlantel, longitude: lngPlantel }
@@ -274,7 +270,6 @@ const handleRegistrarChecada = async () => {
       text: `Estás a ${distancia} metros del plantel. Activa el GPS o acércate más.`,
     });
   }
-
 
   const now = new Date();
   const horaActual = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -314,11 +309,10 @@ const handleRegistrarChecada = async () => {
       });
     }
 
-    const formData = new FormData();
-    console.log("empleadoId:", empleadoId);
-console.log("empleadoId typeof:", typeof empleadoId);
+    const empleadoRealId = typeof empleadoId === "object" ? empleadoId._id : empleadoId;
 
-formData.append("empleadoId", empleadoId._id);
+    const formData = new FormData();
+    formData.append("empleadoId", empleadoRealId);
     formData.append("tipo", tipoChecada);
     formData.append("latitud", latUser.toString());
     formData.append("longitud", lngUser.toString());
@@ -333,7 +327,7 @@ formData.append("empleadoId", empleadoId._id);
     }
 
     await registrarChecada(formData);
-    await obtenerChecadasEmpleado(empleadoId);
+    await obtenerChecadasEmpleado(empleadoRealId);
 
     Swal.fire({
       icon: "success",
@@ -350,7 +344,6 @@ formData.append("empleadoId", empleadoId._id);
     });
   }
 };
-
 
 
 

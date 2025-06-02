@@ -7,6 +7,8 @@ import Empleado from "../models/empleados.model.js";
 
 export const registrarChecada = async (req, res) => {
   try {
+        console.log("Datos recibidos en registrarChecada:", req.body);
+
     const { latitud, longitud, plantelId, empleadoId } = req.body;
 
     const fotoUrl = req.file ? `/uploads/${req.file.filename}` : null;
