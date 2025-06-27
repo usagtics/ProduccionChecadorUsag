@@ -3,6 +3,7 @@ import { getReporteChecadasRequest } from "../../api/checadaReporte";
 import * as XLSX from "xlsx"; 
 import MenuAdmin from "../../menu/menuAdmin";
 
+
 const ReporteChecadas = () => {
   const [checadas, setChecadas] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -60,75 +61,70 @@ const ReporteChecadas = () => {
     ? Math.ceil(empleadoSeleccionado.checadas.length / pageSize)
     : 1;
 
- const exportarAExcel = () => {
-  const checadasDelEmpleado = empleadoSeleccionado?.checadas || [];
-  const datosParaExportar = checadasDelEmpleado.map((checada) => {
-    const { empleado, tipo, hora, tarde } = checada;
-    return {
-      Nombre: empleado?.name || "Empleado desconocido",
-      Tipo: tipo,
-      Hora: new Date(hora).toLocaleString("es-MX", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      }),
-      Tarde: tarde ? "Sí" : "No",
-    };
-  });
+  const exportarAExcel = () => {
+    const checadasDelEmpleado = empleadoSeleccionado?.checadas || [];
+    const datosParaExportar = checadasDelEmpleado.map((checada) => {
+      const { empleado, tipo, hora, tarde } = checada;
+      return {
+        Nombre: empleado?.name || "Empleado desconocido",
+        Tipo: tipo,
+        Hora: new Date(hora).toLocaleString("es-MX", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        }),
+        Tarde: tarde ? "Sí" : "No",
+      };
+    });
 
-  const ws = XLSX.utils.json_to_sheet(datosParaExportar);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Checadas");
+    const ws = XLSX.utils.json_to_sheet(datosParaExportar);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Checadas");
 
-  // Construimos un nombre para el archivo con el nombre del empleado y fecha actual
-  const nombreEmpleado = empleadoSeleccionado?.empleado?.name
-    ? empleadoSeleccionado.empleado.name.replace(/\s+/g, "_").toLowerCase()
-    : "empleado_desconocido";
+    const nombreEmpleado = empleadoSeleccionado?.empleado?.name
+      ? empleadoSeleccionado.empleado.name.replace(/\s+/g, "_").toLowerCase()
+      : "empleado_desconocido";
 
-  const fechaHoy = new Date()
-    .toISOString()
-    .slice(0, 10); // yyyy-mm-dd
+    const fechaHoy = new Date().toISOString().slice(0, 10);
+    const nombreArchivo = `${nombreEmpleado}_reporte_checadas_${fechaHoy}.xlsx`;
 
-  const nombreArchivo = `${nombreEmpleado}_reporte_checadas_${fechaHoy}.xlsx`;
+    XLSX.writeFile(wb, nombreArchivo);
+  };
 
-  XLSX.writeFile(wb, nombreArchivo);
-};
+  const exportarTodoAExcel = () => {
+    const wb = XLSX.utils.book_new();
 
-const exportarTodoAExcel = () => {
-  const wb = XLSX.utils.book_new();
+    Object.values(checadasPorEmpleado).forEach(({ empleado, checadas }) => {
+      const datos = checadas.map((checada) => ({
+        Nombre: empleado?.name || "Empleado desconocido",
+        Tipo: checada.tipo,
+        Hora: new Date(checada.hora).toLocaleString("es-MX", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        }),
+        Tarde: checada.tarde ? "Sí" : "No",
+      }));
 
-  Object.values(checadasPorEmpleado).forEach(({ empleado, checadas }) => {
-    const datos = checadas.map((checada) => ({
-      Nombre: empleado?.name || "Empleado desconocido",
-      Tipo: checada.tipo,
-      Hora: new Date(checada.hora).toLocaleString("es-MX", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      }),
-      Tarde: checada.tarde ? "Sí" : "No",
-    }));
+      const nombreEmpleado = (empleado?.name || "Empleado_desconocido")
+        .replace(/\s+/g, "_")
+        .toLowerCase();
 
-    const nombreEmpleado = (empleado?.name || "Empleado_desconocido")
-      .replace(/\s+/g, "_")
-      .toLowerCase();
+      const ws = XLSX.utils.json_to_sheet(datos);
+      XLSX.utils.book_append_sheet(wb, ws, nombreEmpleado.substring(0, 31));
+    });
 
-    const ws = XLSX.utils.json_to_sheet(datos);
-    XLSX.utils.book_append_sheet(wb, ws, nombreEmpleado.substring(0, 31)); // Excel sheet names max 31 chars
-  });
+    const fechaHoy = new Date().toISOString().slice(0, 10);
+    const nombreArchivo = `reporte_checadas_todos_${fechaHoy}.xlsx`;
 
-  const fechaHoy = new Date().toISOString().slice(0, 10);
-  const nombreArchivo = `reporte_checadas_todos_${fechaHoy}.xlsx`;
-
-  XLSX.writeFile(wb, nombreArchivo);
-};
-
+    XLSX.writeFile(wb, nombreArchivo);
+  };
 
   useEffect(() => {
     obtenerChecadas();
@@ -197,6 +193,7 @@ const exportarTodoAExcel = () => {
                         <th className="px-3 sm:px-6 py-3 text-left font-medium">Tipo</th>
                         <th className="px-3 sm:px-6 py-3 text-left font-medium">Hora</th>
                         <th className="px-3 sm:px-6 py-3 text-left font-medium">Tarde</th>
+                        <th className="px-3 sm:px-6 py-3 text-left font-medium">Foto</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -215,7 +212,7 @@ const exportarTodoAExcel = () => {
                       ).map(([fecha, checadasDelDia]) => (
                         <React.Fragment key={fecha}>
                           <tr className="bg-gray-100 text-gray-800 text-sm font-semibold">
-                            <td colSpan="3" className="px-3 sm:px-6 py-2">
+                            <td colSpan="4" className="px-3 sm:px-6 py-2">
                               {fecha.charAt(0).toUpperCase() + fecha.slice(1)}
                             </td>
                           </tr>
@@ -241,12 +238,26 @@ const exportarTodoAExcel = () => {
                                   {c.tarde ? "Sí" : "No"}
                                 </span>
                               </td>
+                          <td className="px-3 sm:px-6 py-2">
+  {c.fotoUrl ? (
+    <a href={`http://localhost:4000${c.fotoUrl}`} target="_blank" rel="noopener noreferrer">
+      <img
+        src={`http://localhost:4000${c.fotoUrl}`}
+        alt="Foto de checada"
+        className="w-16 h-16 object-cover rounded-md border border-gray-300 cursor-pointer"
+      />
+    </a>
+  ) : (
+    <span className="text-gray-400 italic text-sm">Sin foto</span>
+  )}
+</td>
+
                             </tr>
                           ))}
 
                           {!checadasDelDia.some((c) => c.tipo.toLowerCase() === "salida") && (
                             <tr className="bg-yellow-100 text-yellow-800 font-semibold text-sm">
-                              <td colSpan="3" className="px-3 sm:px-6 py-2">
+                              <td colSpan="4" className="px-3 sm:px-6 py-2">
                                 ⚠️ Falta checada de salida este día.
                               </td>
                             </tr>
@@ -298,7 +309,6 @@ const exportarTodoAExcel = () => {
       </div>
     </div>
   );
-
 };
 
 export default ReporteChecadas;
