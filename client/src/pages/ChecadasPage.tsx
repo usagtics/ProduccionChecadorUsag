@@ -5,7 +5,7 @@ import { useGeolocation } from "../hooks/useGeolocation";
 import { usePlanteles } from "../context/plantelesContext";
 import { MapPin, Clock, LogIn, LogOut } from "lucide-react";
 import MenuClient from "../menu/menuClient";
-import { toast, ToastContainer } from "react-toastify";
+import { toast} from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Swal from "sweetalert2";
 import { FaRegClock } from "react-icons/fa";
@@ -27,8 +27,15 @@ interface Checada {
       hora_salida: string;
     };
   };
-  plantel: string | { nombre: string };
+  plantel: { nombre: string }; // <- aquí ya no es string | {...}
 }
+interface Plantel {
+  _id: string;
+  nombre: string;
+  latitud: number;
+  longitud: number;
+}
+
 
 const ChecadaPage: React.FC = () => {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
@@ -64,7 +71,6 @@ horaEntrada.setMinutes(0);
 horaEntrada.setHours(9);
 horaEntrada.setMinutes(0);
 
-const esTarde = horaActual > horaEntrada;
 
  useEffect(() => {
     const initCamera = async () => {
@@ -219,7 +225,7 @@ const handleRegistrarChecada = async () => {
     });
   }
 
-  const plantelObjeto = planteles.find((p) => p._id === selectedPlantel);
+const plantelObjeto = planteles.find((p: Plantel) => p._id === selectedPlantel);
   if (!plantelObjeto || !plantelObjeto._id || !plantelObjeto.latitud || !plantelObjeto.longitud) {
     return Swal.fire({
       icon: "warning",
@@ -442,11 +448,12 @@ useEffect(() => {
                 className="w-full border border-blue-300 rounded-lg px-3 py-2 text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
               >
                 <option value="">Selecciona un plantel</option>
-                {planteles.map((p) => (
-                  <option key={p._id} value={p._id}>
-                    {p.nombre}
-                  </option>
-                ))}
+              {planteles.map((p: Plantel) => (
+  <option key={p._id} value={p._id}>
+    {p.nombre}
+  </option>
+))}
+
               </select>
 
             </div>

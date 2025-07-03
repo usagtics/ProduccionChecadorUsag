@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTipoHorario } from "../../context/tipoHorarioContext"; 
+import { useTipoHorario } from "../../context/tipohorarioContext"; 
 import MenuAdmin from "../../menu/menuAdmin"; 
 import { FaEdit, FaTrashAlt, FaPlus, FaTimes } from 'react-icons/fa';
 import Swal from "sweetalert2";

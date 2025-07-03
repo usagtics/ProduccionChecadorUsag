@@ -5,7 +5,7 @@ import {
   deleteTipoHorarioRequest,
   getTipoHorarioRequest,
   updateTipoHorarioRequest
-} from "../api/tipoHorario";
+} from "../api/tipohorario";
 import Swal from "sweetalert2";
 
 const TipoHorarioContext = createContext();

@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import MenuAdmin from "../menu/menuAdmin";
 
 function RegisterPage() {
@@ -86,12 +86,17 @@ function RegisterPage() {
             </button>
           </form>
 
-          <p className="text-center text-sm text-gray-600 mt-6">
-            ¿Ya tienes una cuenta?{' '}
-            <Link to="/login" className="text-sky-600 hover:underline font-medium">
-              Iniciar sesión
-            </Link>
-          </p>
+      <p className="text-center text-sm text-gray-600 mt-6">
+  ¿Ya tienes una cuenta?{' '}
+  <button
+    type="button"
+    onClick={() => navigate('/login')}
+    className="text-sky-600 hover:underline font-medium"
+  >
+    Iniciar sesión
+  </button>
+</p>
+
         </div>
       </div>
     </div>

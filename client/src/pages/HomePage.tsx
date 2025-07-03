@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+
 import { Link } from "react-router-dom";
 import gifAnimation from "../assets/gifLeon.gif";
 import { FaRegClock } from "react-icons/fa";
