@@ -1,4 +1,3 @@
-// models/checadas.model.js
 import mongoose from 'mongoose';
 
 const checadaSchema = new mongoose.Schema({
@@ -12,23 +11,33 @@ const checadaSchema = new mongoose.Schema({
     enum: ['entrada', 'salida'],
     required: true,
   },
-  latitud: {
-    type: Number,
-    required: true,
+  
+  // IP Registrada
+  ipRegistrada: {
+    type: String,
+    required: false 
   },
-  longitud: {
-    type: Number,
-    required: true,
-  },
+
   plantel: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Plantel',
     required: true,
   },
+  
+  // Mantenemos 'tarde' (booleano) por si acaso
   tarde: {
     type: Boolean,
     default: false,
   },
+
+  // 👇 AQUÍ ESTÁ EL CAMBIO IMPORTANTE 👇
+  // Este campo guardará el texto: "Asistencia", "Retardo" o "Falta"
+  status: {
+    type: String,
+    default: 'Asistencia' 
+  },
+  // -----------------------------------
+
   tipoHorario: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "TipoHorario",
@@ -43,7 +52,7 @@ const checadaSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-
 const Checada = mongoose.model('Checada', checadaSchema);
 
-export { Checada };
+// ✅ USAMOS EXPORT DEFAULT PARA EVITAR ERRORES DE IMPORTACIÓN
+export default Checada;

@@ -1,0 +1,24 @@
+Iniciando servidor...
+Servidor corriendo en el puerto: \\.\pipe\bd9ffe77-4c6d-4c98-b5b9-c2fbb16d45b8
+>>> DB is connected
+[0mGET /api/employees [33m401[0m 2.581 ms - 44[0m
+[0mPOST /api/login [32m200[0m 121.682 ms - 409[0m
+[0mGET /api/planteles [36m304[0m 7.049 ms - -[0m
+[0mGET /api/checadas/692f4157733022902145de0c [36m304[0m 13.674 ms - -[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 08:03 | Entrada Oficial: 08:00 | Diff: 3 min
+[0mPOST /api/checadas [32m201[0m 103.431 ms - 458[0m
+[0mGET /api/checadas/692f4157733022902145de0c [32m200[0m 9.214 ms - 4935[0m
+[0mGET /api/employees [33m401[0m 0.342 ms - 44[0m
+[0mPOST /api/login [32m200[0m 65.507 ms - 393[0m
+[0mGET /api/planteles [36m304[0m 3.762 ms - -[0m
+[0mGET /api/checadas/692f5c83dd113ccf33f7d02a [32m200[0m 9.024 ms - 3036[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 08:05 | Entrada Oficial: 09:00 | Diff: -54 min
+[0mPOST /api/checadas [32m201[0m 13.366 ms - 458[0m
+[0mGET /api/checadas/692f5c83dd113ccf33f7d02a [32m200[0m 5.284 ms - 3642[0m
+Empleado ID: 692f5c83dd113ccf33f7d02a
+[0mGET /api/employees [32m200[0m 8.753 ms - 4162[0m
+[0mPOST /api/login [32m200[0m 65.738 ms - 393[0m
+[0mGET /api/planteles [36m304[0m 2.048 ms - -[0m
+[0mGET /api/checadas/692f5c83dd113ccf33f7d02a [36m304[0m 5.001 ms - -[0m

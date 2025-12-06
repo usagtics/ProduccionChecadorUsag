@@ -9,38 +9,49 @@ export const register = async (req, res) => {
   const { email, password, username, role } = req.body;
 
   try {
+    // 1. Validar si el usuario (login) ya existe
     const userFound = await User.findOne({ email });
-    if (userFound) return res.status(400).json(["The email already in use"]);
+    if (userFound) return res.status(400).json(["El correo ya está registrado como usuario."]);
 
+    // 2. Buscar si existe un EMPLEADO con ese correo (El vínculo mágico)
+    let empleado = await Employee.findOne({ email });
+
+    // CASO A: Es un cliente nuevo (no es empleado) -> Se crea su perfil de empleado automáticamente
+    if (!empleado && role === "client") {
+        empleado = await Employee.create({
+            name: username,
+            email,
+            role: "client"
+        });
+    }
+
+    // CASO B: Es un empleado intentando registrarse, pero RH no lo ha dado de alta
+    if (!empleado && role !== "client") {
+        return res.status(404).json({ message: "No existe un empleado registrado con este correo. Contacta a RH." });
+    }
+
+    // 3. Encriptar contraseña
     const passwordHash = await bcrypt.hash(password, 10);
 
+    // 4. Crear el Usuario VINCULADO desde el principio
+    // (Así evitamos guardar y luego editar)
     const newUser = new User({
       email,
       username,
       password: passwordHash,
-      role,
+      role: empleado.role, // Heredamos el rol del empleado
+      empleadoId: empleado._id, // <--- AQUÍ ESTÁ LA VINCULACIÓN
     });
 
+    // 5. Guardar Usuario
     const userSaved = await newUser.save();
-    let empleado = await Employee.findOne({ email });
 
-    if (!empleado) {
-      if (role === "client") {
-        empleado = await Employee.create({
-          name: username,
-          email,
-          role,
-        });
-      } else {
-        return res.status(404).json({ message: "Empleado no encontrado" });
-      }
-    }
-
-    userSaved.empleadoId = empleado._id;
-    userSaved.role = empleado.role;
-    await userSaved.save();
-
-    const token = await createAccessToken({ id: userSaved._id, role: userSaved.role });
+    // 6. Generar Token
+    const token = await createAccessToken({ 
+        id: userSaved._id, 
+        role: userSaved.role,
+        empleadoId: empleado._id 
+    });
 
     res.cookie("token", token);
     res.json({
@@ -48,7 +59,7 @@ export const register = async (req, res) => {
       username: userSaved.username,
       email: userSaved.email,
       role: userSaved.role,
-      empleadoId: userSaved.empleadoId || null,
+      empleadoId: userSaved.empleadoId,
       createdAt: userSaved.createdAt,
       updatedAt: userSaved.updatedAt,
     });
@@ -161,49 +172,49 @@ export const verifyToken = async (req, res) => {
     });
   });
 };
-
 export const assignUserToEmployee = async (req, res) => {
   const { email, password, username } = req.body;
 
   try {
+    // 1. Validar duplicados
     const userExists = await User.findOne({ email });
-    if (userExists) return res.status(400).json({ message: "El usuario ya está registrado con este email" });
+    if (userExists) return res.status(400).json({ message: "Este usuario ya tiene cuenta de acceso." });
 
-    const empleado = await Employee.findOne({ email }).populate({
-      path: 'tipoHorario',
-      select: 'nombre hora_entrada hora_salida tolerancia_min',
-    });
-    if (!empleado) return res.status(404).json({ message: "Empleado no encontrado" });
+    // 2. Buscar al empleado por email
+    const empleado = await Employee.findOne({ email }).populate('tipoHorario');
+    
+    if (!empleado) {
+        return res.status(404).json({ message: "No se encontró ningún empleado con el correo: " + email });
+    }
 
+    // 3. Crear el usuario
     const passwordHash = await bcrypt.hash(password, 10);
 
     const newUser = new User({
       email,
-      username,
+      username: username || empleado.name, // Si no manda username, usamos el nombre del empleado
       password: passwordHash,
-      role: empleado.role || "employee",
-      empleadoId: empleado._id,
+      role: empleado.role, // Importante: usar el rol que ya tenía el empleado
+      empleadoId: empleado._id, // VINCULACIÓN
     });
 
     const savedUser = await newUser.save();
 
+    // 4. Responder con token para login inmediato
     const token = await createAccessToken({
       id: savedUser._id,
-      role: empleado.role,
+      role: savedUser.role,
       empleadoId: empleado._id,
     });
 
     res.cookie("token", token);
-
     res.json({
       id: savedUser._id,
       username: savedUser.username,
       email: savedUser.email,
-      role: empleado.role,
+      role: savedUser.role,
       empleadoId: empleado._id,
       tipoHorario: empleado.tipoHorario || null,
-      createdAt: savedUser.createdAt,
-      updatedAt: savedUser.updatedAt,
     });
 
   } catch (error) {

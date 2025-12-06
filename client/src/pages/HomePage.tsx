@@ -42,11 +42,10 @@ function HomePage() {
       Sistema de Checador USAG
     </h1>
     <p className="text-gray-800 text-lg leading-relaxed font-medium">
-      Controla la asistencia del{" "}
+      Controla la asistencia de la{" "}
       <strong className="text-blue-800">
-        Colegio San Andrés de Guanajuato
+        Universidad San Andrés de Guanajuato
       </strong>{" "}
-      de forma precisa.
     </p>
 
     <DigitalClock />
@@ -58,12 +57,7 @@ function HomePage() {
       >
         Iniciar Sesión
       </Link>
-      <Link
-        to="/register"
-        className="border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-6 py-3 rounded-lg font-medium transition shadow-md hover:shadow-xl"
-      >
-        Registrarse
-      </Link>
+   
     </div>
   </div>
 

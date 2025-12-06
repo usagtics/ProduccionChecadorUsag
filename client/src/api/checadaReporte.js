@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:4000/api"; 
+const API_URL = "https://api.checadorusag.com.mx/api"; 
 
 // Solicitar el post de una checada
 export const postChecadaRequest = async (data) => {

@@ -7,16 +7,6 @@ export const createChecadaSchema = z.object({
   plantelId: z.string({
     required_error: "El ID del plantel es requerido",
   }),
-  tipo: z.enum(["entrada", "salida"], {
-    required_error: "El tipo de checada es requerido",
-  }),
-  fechaHora: z.string({
-    required_error: "La fecha y hora de la checada es requerida",
-  }),
-  latitud: z.number({
-    required_error: "La latitud es requerida",
-  }),
-  longitud: z.number({
-    required_error: "La longitud es requerida",
-  }),
+  // Eliminamos 'tipo', 'fechaHora', 'latitud' y 'longitud'
+  // porque el Backend ahora se encarga de calcular todo eso.
 });

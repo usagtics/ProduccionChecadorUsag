@@ -9,30 +9,20 @@ const plantelSchema = new mongoose.Schema({
   },
   direccion: {
     type: String,
+    required: true,
     trim: true,
-    minlength: [10, 'La dirección debe tener al menos 10 caracteres.'],
-  },
-  ciudad: {
-    type: String,
-    trim: true,
-  },
-  estado: {
-    type: String,
-    trim: true,
+    minlength: [5, 'La dirección debe tener al menos 5 caracteres.'],
   },
   activo: { 
     type: Boolean, 
     default: true,
-    required: true,
   },
-  latitud: {
-    type: Number,
-    required: true,
-  },
-  longitud: {
-    type: Number,
-    required: true,
-  },
+  // CAMBIO: IPs permitidas (Array de strings)
+  ipsPermitidas: {
+    type: [String],
+    default: [],
+    required: true
+  }
 }, {
   timestamps: true,
 });

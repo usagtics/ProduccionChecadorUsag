@@ -1,0 +1,33 @@
+Iniciando servidor...
+Servidor corriendo en el puerto: \\.\pipe\07961bb2-acb7-4c28-9a1b-619ffb4d6eed
+>>> DB is connected
+[0mGET /api/employees [33m401[0m 2.563 ms - 44[0m
+[0mGET /api/employees [33m401[0m 0.533 ms - 44[0m
+[0mPOST /api/login [32m200[0m 95.602 ms - 394[0m
+[0mGET /api/planteles [32m200[0m 5.417 ms - 1094[0m
+[0mGET /api/checadas/692f6090dd113ccf33f7d41c [32m200[0m 11.386 ms - 1821[0m
+[0mPOST /api/login [32m200[0m 72.039 ms - 373[0m
+[0mGET /api/planteles [36m304[0m 2.379 ms - -[0m
+[0mGET /api/checadas/692f5504dd113ccf33f7cf58 [32m200[0m 5.709 ms - 2315[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 09:09 | Entrada Oficial: 09:00 | Diff: 9 min
+[0mPOST /api/checadas [32m201[0m 136.988 ms - 457[0m
+[0mGET /api/checadas/692f6090dd113ccf33f7d41c [32m200[0m 4.866 ms - 2429[0m
+[0mGET /api/employees [33m401[0m 0.275 ms - 44[0m
+[0mPOST /api/login [32m200[0m 69.933 ms - 373[0m
+[0mGET /api/planteles [36m304[0m 2.087 ms - -[0m
+[0mGET /api/checadas/692f5504dd113ccf33f7cf58 [36m304[0m 4.734 ms - -[0m
+[0mGET /api/employees [33m401[0m 0.251 ms - 44[0m
+[0mPOST /api/login [32m200[0m 64.572 ms - 380[0m
+[0mGET /api/planteles [36m304[0m 2.802 ms - -[0m
+[0mGET /api/checadas/692f7246dd113ccf33f7d516 [36m304[0m 5.127 ms - -[0m
+--- PROCESANDO CHECADA ---
+[0mPOST /api/checadas [33m403[0m 228.180 ms - 95[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 09:11 | Entrada Oficial: 11:45 | Diff: -153 min
+[0mPOST /api/checadas [32m201[0m 113.764 ms - 458[0m
+[0mGET /api/checadas/692f7246dd113ccf33f7d516 [32m200[0m 4.805 ms - 3528[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 09:11 | Entrada Oficial: 11:45 | Diff: -153 min
+[0mPOST /api/checadas [32m201[0m 124.031 ms - 458[0m
+[0mGET /api/checadas/692f5504dd113ccf33f7cf58 [32m200[0m 5.947 ms - 2895[0m

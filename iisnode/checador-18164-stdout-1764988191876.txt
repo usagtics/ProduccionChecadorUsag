@@ -1,0 +1,6 @@
+Iniciando servidor...
+Servidor corriendo en el puerto: \\.\pipe\40a474c9-66c4-41b3-9e73-4bcdb8cd487e
+>>> DB is connected
+[0mGET /robots.txt [33m404[0m 2.050 ms - 149[0m
+[0mGET / [33m404[0m 0.480 ms - 139[0m
+[0mGET /api/employees [33m401[0m 2.593 ms - 44[0m

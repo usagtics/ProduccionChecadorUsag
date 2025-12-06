@@ -24,6 +24,8 @@ import ChecadaPage from './pages/ChecadasPage';
 import { ChecadasProvider } from './context/checadasContext'; 
 import { ReporteChecadasProvider } from './context/ReporteChecadasContext'; 
 import ReporteChecadasPage from './pages/Admin/ReporteChecadas';
+import DashboardPage from './pages/Admin/DashboardPage';
+
 
  
 function App() {
@@ -43,9 +45,10 @@ function App() {
 
 
                       <Route element={<ProtectedRoute />}>
+                        <Route path="/dashboard" element={<DashboardPage />} />
                         <Route path="/tasks" element={<TaskPage />} />
                         <Route path="/add-task" element={<TasksFormPage />} />
-                       <Route path="/register" element={<RegisterPage />} />
+                        <Route path="/register" element={<RegisterPage />} />
 
                         <Route path="/tasks/:id" element={<TasksFormPage />} />
                         <Route path="/profile" element={<ProfilePage />} />

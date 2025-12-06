@@ -11,10 +11,10 @@ function EmployeePage() {
     getEmployees(); 
   }, [getEmployees]);
   return (
-    <div className="flex h-screen">
-      <MenuAdmin />
-      <div className="flex-1 p-6 bg-gray-100 overflow-y-auto">
-        <div className="flex justify-center mb-4">
+<div className="flex h-screen bg-gray-100">
+        <MenuAdmin />
+<div className="flex-1 p-6 ml-64 pt-24 overflow-y-auto h-screen">
+          <div className="flex justify-center mb-4">
           <Link
             to="/add-employee"
             className="flex items-center gap-3 py-3 bg-gradient-to-r from-blue-900 to-blue-400 px-8 text-white rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl"

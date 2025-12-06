@@ -1,0 +1,4 @@
+Iniciando servidor...
+Servidor corriendo en el puerto: \\.\pipe\67ffec21-8339-4255-99a2-ab976c89b559
+>>> DB is connected
+[0mGET / [33m404[0m 2.031 ms - 139[0m

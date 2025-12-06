@@ -1,4 +1,4 @@
-import  { useEffect, useState, useRef} from "react";
+import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useEmployees } from "../../context/EmpleadoContext";
 import { useNavigate, useParams } from "react-router-dom";
@@ -12,6 +12,12 @@ interface TipoHorario {
   hora_salida: string;
 }
 
+interface Plantel {
+  _id: string;
+  nombre: string;
+  ubicacion?: string;
+}
+
 function EmployeesFormPage() {
   const { register, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -19,6 +25,7 @@ function EmployeesFormPage() {
       email: "",
       role: "employee",
       tipoHorario: "",
+      plantel: "",
     },
   });
 
@@ -27,18 +34,24 @@ function EmployeesFormPage() {
   const params = useParams();
 
   const [tiposHorario, setTiposHorario] = useState<TipoHorario[]>([]);
+  const [planteles, setPlanteles] = useState<Plantel[]>([]);
   const [loading, setLoading] = useState(true);
   const [employeeData, setEmployeeData] = useState<any>(null);
-    const isFirstLoad = useRef(true);
-
+  const isFirstLoad = useRef(true);
+  const API_URL = import.meta.env.VITE_API_URL || "https://api.checadorusag.com.mx/api";
 
   useEffect(() => {
-    const fetchTiposHorario = async () => {
+    const fetchData = async () => {
       try {
-        const res = await axios.get("http://localhost:4000/api/tipohorarios");
-        setTiposHorario(res.data);
+        const [resHorarios, resPlanteles] = await Promise.all([
+          axios.get(`${API_URL}/tipohorarios`),
+          axios.get(`${API_URL}/planteles`),
+        ]);
+
+        setTiposHorario(resHorarios.data);
+        setPlanteles(resPlanteles.data);
       } catch (error) {
-        console.error("Error al cargar los tipos de horario:", error);
+        console.error("Error al cargar los datos:", error);
       }
     };
 
@@ -58,25 +71,31 @@ function EmployeesFormPage() {
       }
     };
 
-    fetchTiposHorario();
+    fetchData();
     fetchEmployee();
   }, [params.id, getEmployee]);
 
- useEffect(() => {
-  if (employeeData && isFirstLoad.current) {
-    reset({
-      name: employeeData.name || "",
-      email: employeeData.email || "",
-      role: employeeData.role || "employee",
-      tipoHorario: employeeData.tipoHorario?._id || "",
-    });
-    isFirstLoad.current = false;
-  }
-}, [employeeData, reset]);
+  useEffect(() => {
+    if (employeeData && isFirstLoad.current) {
+      reset({
+        name: employeeData.name || "",
+        email: employeeData.email || "",
+        role: employeeData.role || "employee",
+        tipoHorario: employeeData.tipoHorario?._id || "",
+        plantel: employeeData.plantel?._id || "",
+      });
+      isFirstLoad.current = false;
+    }
+  }, [employeeData, reset]);
 
   const onSubmit = handleSubmit(async (data) => {
     if (!data.tipoHorario) {
       alert("Selecciona un tipo de horario.");
+      return;
+    }
+
+    if (!data.plantel) {
+      alert("Selecciona un plantel.");
       return;
     }
 
@@ -85,11 +104,13 @@ function EmployeesFormPage() {
         await updateEmployee(params.id, {
           ...data,
           tipoHorario: data.tipoHorario,
+          plantel: data.plantel,
         });
       } else {
         await createEmployee({
           ...data,
           tipoHorario: data.tipoHorario,
+          plantel: data.plantel,
         });
       }
       navigate("/employees");
@@ -136,6 +157,21 @@ function EmployeesFormPage() {
             >
               <option value="employee">Empleado</option>
               <option value="admin">Administrador</option>
+            </select>
+
+            <label htmlFor="plantel" className="text-gray-800 font-semibold">
+              Plantel
+            </label>
+            <select
+              {...register("plantel")}
+              className="px-2 py-1 border border-gray-300 rounded-md bg-white text-gray-800 w-full my-2"
+            >
+              <option value="">Seleccionar plantel</option>
+              {planteles.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {p.nombre}
+                </option>
+              ))}
             </select>
 
             <label htmlFor="tipoHorario" className="text-gray-800 font-semibold">

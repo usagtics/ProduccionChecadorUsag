@@ -1,7 +1,9 @@
 import express from "express";
 import multer from "multer";
 import path from "path";
-import { registrarChecada, listarChecadas, generarReporteChecadas } from "../controllers/checadas.controller.js";
+    obtenerEstadisticasHoy 
+    obtenerEstadisticasHoy 
+import { registrarChecada, listarChecadas, generarReporteChecadas, obtenerEstadisticasHoy} from "../controllers/checadas.controller.js";
 
 const router = express.Router();
 
@@ -20,6 +22,8 @@ const upload = multer({ storage });
 
 // Registrar checada con foto
 router.post("/checadas", upload.single("foto"), registrarChecada);
+router.get("/checadas/stats", obtenerEstadisticasHoy);
+
 
 router.get("/checadas/:id", listarChecadas);
 router.get("/reporte", generarReporteChecadas);

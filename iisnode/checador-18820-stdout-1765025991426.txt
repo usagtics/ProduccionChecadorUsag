@@ -1,0 +1,23 @@
+Iniciando servidor...
+Servidor corriendo en el puerto: \\.\pipe\88173f26-ea0d-4721-94a0-6fe6391de3ca
+>>> DB is connected
+[0mGET /api/employees [33m401[0m 2.573 ms - 44[0m
+[0mPOST /api/login [32m200[0m 100.582 ms - 390[0m
+[0mGET /api/planteles [36m304[0m 6.035 ms - -[0m
+[0mGET /api/checadas/692f526ddd113ccf33f7ce6a [36m304[0m 12.552 ms - -[0m
+--- PROCESANDO CHECADA ---
+[0mPOST /api/checadas [33m403[0m 692.232 ms - 97[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 07:00 | Entrada Oficial: 07:30 | Diff: -29 min
+[0mPOST /api/checadas [32m201[0m 92.696 ms - 458[0m
+[0mGET /api/checadas/692f526ddd113ccf33f7ce6a [32m200[0m 7.484 ms - 4191[0m
+[0mGET /api/checadas/692f526ddd113ccf33f7ce6a [36m304[0m 6.185 ms - -[0m
+[0mGET /api/planteles [36m304[0m 2.544 ms - -[0m
+[0mGET /api/employees [33m401[0m 0.410 ms - 44[0m
+[0mPOST /api/login [32m200[0m 63.850 ms - 408[0m
+[0mGET /api/planteles [36m304[0m 3.035 ms - -[0m
+[0mGET /api/checadas/68165d41f960b4b4e784d26f [36m304[0m 7.828 ms - -[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 07:07 | Entrada Oficial: 08:00 | Diff: -52 min
+[0mPOST /api/checadas [32m201[0m 72.114 ms - 458[0m
+[0mGET /api/checadas/68165d41f960b4b4e784d26f [32m200[0m 5.480 ms - 3691[0m

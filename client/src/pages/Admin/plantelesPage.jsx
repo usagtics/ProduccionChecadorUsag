@@ -1,7 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { usePlanteles } from "../../context/plantelesContext";
 import Swal from "sweetalert2";
-import { FaEdit, FaTrashAlt } from "react-icons/fa";
+import { 
+  FaEdit, 
+  FaTrashAlt, 
+  FaBuilding, 
+  FaMapMarkerAlt, 
+  FaCalendarAlt, 
+  FaCheckCircle, 
+  FaTimesCircle,
+  FaPlus,
+  FaNetworkWired 
+} from "react-icons/fa";
 import MenuAdmin from "../../menu/menuAdmin";
 
 const PlantelesPage = () => {
@@ -10,14 +20,13 @@ const PlantelesPage = () => {
   const [formData, setFormData] = useState({
     nombre: "",
     direccion: "",
-    fechaCreacion: "",
-    activo: false,
+    ipsPermitidas: "", // Campo OBLIGATORIO para tu backend
+    activo: true,
   });
 
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
-  const [hideRegisterButton, setHideRegisterButton] = useState(false);
 
   useEffect(() => {
     getPlanteles();
@@ -33,26 +42,43 @@ const PlantelesPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.fechaCreacion) {
-      formData.fechaCreacion = new Date().toISOString();
+    // 1. Validaciones
+    if (!formData.nombre || !formData.direccion || !formData.ipsPermitidas) {
+      return Swal.fire("Error", "Todos los campos (incluyendo IPs) son obligatorios", "error");
     }
 
-    if (!formData.nombre || !formData.direccion) {
-      return Swal.fire("Error", "Todos los campos son obligatorios", "error");
-    }
+    try {
+      // 2. Preparar datos para el backend (Convertir texto de IPs a Array)
+      const datosEnviar = {
+        ...formData,
+        ipsPermitidas: formData.ipsPermitidas.split(',').map(ip => ip.trim()).filter(ip => ip !== "")
+      };
 
-    if (editMode) {
-      await updatePlantel(editingId, formData);
-    } else {
-      await createPlantel(formData);
-    }
+      // Si es creación, la fecha la pone el backend, pero podemos mandarla por si acaso
+      if (!editMode) {
+        datosEnviar.fechaCreacion = new Date().toISOString();
+      }
 
-    setFormData({ nombre: "", direccion: "", fechaCreacion: "", activo: false });
-    setEditMode(false);
-    setEditingId(null);
-    setShowForm(false);
-    setHideRegisterButton(false);
-    await getPlanteles();
+      if (editMode) {
+        await updatePlantel(editingId, datosEnviar);
+        Swal.fire("Actualizado", "Plantel actualizado correctamente", "success");
+      } else {
+        await createPlantel(datosEnviar);
+        Swal.fire("Creado", "Plantel creado correctamente", "success");
+      }
+
+      // 3. Limpiar
+      setFormData({ nombre: "", direccion: "", ipsPermitidas: "", activo: true });
+      setEditMode(false);
+      setEditingId(null);
+      setShowForm(false);
+      await getPlanteles();
+
+    } catch (error) {
+      console.error(error);
+      const msg = error.response?.data?.message || "Hubo un problema al guardar";
+      Swal.fire("Error", msg, "error");
+    }
   };
 
   const handleDelete = async (id) => {
@@ -70,160 +96,253 @@ const PlantelesPage = () => {
     if (confirm.isConfirmed) {
       await deletePlantel(id);
       await getPlanteles();
-      Swal.fire("Eliminado", "El plantel ha sido eliminado exitosamente", "success");
+      Swal.fire("Eliminado", "Plantel eliminado", "success");
     }
   };
 
   const handleEdit = (plantel) => {
+    // Convertir Array de IPs -> String para el input
+    const ipsString = Array.isArray(plantel.ipsPermitidas) 
+      ? plantel.ipsPermitidas.join(", ") 
+      : "";
+
     setFormData({
       nombre: plantel.nombre || "",
       direccion: plantel.direccion || "",
-      fechaCreacion: plantel.fechaCreacion
-        ? plantel.fechaCreacion.split("T")[0]
-        : new Date().toISOString().split("T")[0],
-      activo: plantel.activo || false,
+      ipsPermitidas: ipsString,
+      activo: plantel.activo !== undefined ? plantel.activo : true,
     });
     setEditMode(true);
     setEditingId(plantel._id);
     setShowForm(true);
-    setHideRegisterButton(true);
   };
 
   const handleRegisterNew = () => {
-    setFormData({ nombre: "", direccion: "", fechaCreacion: "", activo: false });
+    setFormData({ nombre: "", direccion: "", ipsPermitidas: "", activo: true });
     setEditMode(false);
     setEditingId(null);
-    setShowForm(true);
-    setHideRegisterButton(true); 
+    setShowForm(!showForm);
   };
 
   return (
-    <div className="flex">
-      <div>
-        <MenuAdmin />
-      </div>
+    <div className="flex h-screen bg-gray-100">
+      
+      <MenuAdmin />
 
-      <div className="flex-1 p-6 space-y-6">
-        <h2 className="text-2xl font-semibold text-center text-gray-800">Catálogo de Planteles</h2>
+      {/* Contenedor Principal Ajustado (ml-64 para el menú, pt-24 para el header) */}
+      <div className="flex-1 ml-64 p-8 pt-24 overflow-y-auto h-screen">
+        
+        {/* ENCABEZADO */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
+              <FaBuilding className="text-blue-600" />
+              Catálogo de Planteles
+            </h2>
+            <p className="text-gray-500 mt-1">Administra las sedes y sus IPs de acceso.</p>
+          </div>
+          
+          <button
+            onClick={handleRegisterNew}
+            className={`flex items-center gap-2 px-6 py-3 text-white rounded-lg shadow-md transition-all transform hover:scale-105 ${
+              showForm ? "bg-red-500 hover:bg-red-600" : "bg-blue-600 hover:bg-blue-700"
+            }`}
+          >
+            {showForm ? "Cerrar Formulario" : <><FaPlus /> Nuevo Plantel</>}
+          </button>
+        </div>
 
-        {/* Botón para registrar nuevo */}
-        {!hideRegisterButton && (
-          <div className="max-w-2xl mx-auto">
-            <button
-              onClick={() => {
-                if (showForm) {
-                  setShowForm(false);
-                } else {
-                  handleRegisterNew();
-                }
-              }}
-              className={`w-full py-3 mb-4 text-white rounded-md ${
-                showForm
-                  ? "bg-red-600 hover:bg-red-700 focus:ring-red-500"
-                  : "bg-green-600 hover:bg-green-700 focus:ring-green-500"
-              }`}
-            >
-              {showForm ? "Cerrar Formulario" : "Registrar Nuevo Plantel"}
-            </button>
+        {/* FORMULARIO ESTILIZADO */}
+        {showForm && (
+          <div className="mb-8 bg-white p-6 rounded-xl shadow-lg border-l-4 border-blue-500 animate-fade-in-down">
+            <h3 className="text-lg font-semibold text-gray-700 mb-4">
+              {editMode ? "Editar Plantel" : "Registrar Nuevo Plantel"}
+            </h3>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              {/* Nombre */}
+              <div className="col-span-2 md:col-span-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                        <FaBuilding />
+                    </span>
+                    <input
+                      type="text"
+                      name="nombre"
+                      value={formData.nombre}
+                      onChange={handleChange}
+                      placeholder="Ej. Campus Central"
+                      className="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                    />
+                </div>
+              </div>
+              
+              {/* Dirección */}
+              <div className="col-span-2 md:col-span-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+                <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                        <FaMapMarkerAlt />
+                    </span>
+                    <input
+                      type="text"
+                      name="direccion"
+                      value={formData.direccion}
+                      onChange={handleChange}
+                      placeholder="Ej. Av. Universidad #123"
+                      className="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                    />
+                </div>
+              </div>
+
+              {/* IPs Autorizadas */}
+              <div className="col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">IPs Autorizadas (Separadas por comas)</label>
+                <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                        <FaNetworkWired />
+                    </span>
+                    <input
+                      type="text"
+                      name="ipsPermitidas"
+                      value={formData.ipsPermitidas}
+                      onChange={handleChange}
+                      placeholder="Ej. 192.168.1.1, 10.0.0.5"
+                      className="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                    />
+                </div>
+                <p className="text-xs text-gray-500 mt-1">Obligatorio para permitir checadas desde este plantel.</p>
+              </div>
+
+              {/* Activo */}
+              <div className="col-span-2">
+                <label className="inline-flex items-center cursor-pointer p-3 border border-gray-200 rounded-lg bg-gray-50 w-full hover:bg-gray-100 transition">
+                  <input
+                    type="checkbox"
+                    name="activo"
+                    checked={formData.activo}
+                    onChange={handleChange}
+                    className="form-checkbox h-5 w-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                  />
+                  <span className="ml-3 text-gray-700 font-medium select-none">Plantel Operativo / Activo</span>
+                </label>
+              </div>
+
+              {/* Botones */}
+              <div className="col-span-2 flex justify-end gap-3 mt-2">
+                 <button
+                    type="button"
+                    onClick={() => setShowForm(false)}
+                    className="px-5 py-2 text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition"
+                 >
+                    Cancelar
+                 </button>
+                 <button
+                    type="submit"
+                    className="px-8 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-md transition"
+                 >
+                    {editMode ? "Actualizar" : "Guardar"}
+                 </button>
+              </div>
+            </form>
           </div>
         )}
 
-        {/* Formulario */}
-        {showForm && (
-          <form
-            onSubmit={handleSubmit}
-            className="max-w-2xl mx-auto space-y-4 p-6 bg-white shadow-md rounded-lg"
-          >
-            <div>
-              <input
-                type="text"
-                name="nombre"
-                value={formData.nombre}
-                onChange={handleChange}
-                placeholder="Nombre del plantel"
-                className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <input
-                type="text"
-                name="direccion"
-                value={formData.direccion}
-                onChange={handleChange}
-                placeholder="Ubicación"
-                className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <input
-                type="date"
-                name="fechaCreacion"
-                value={formData.fechaCreacion}
-                onChange={handleChange}
-                className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="inline-flex items-center">
-                <input
-                  type="checkbox"
-                  name="activo"
-                  checked={formData.activo}
-                  onChange={handleChange}
-                  className="form-checkbox h-5 w-5 text-blue-600"
-                />
-                <span className="ml-2 text-sm text-gray-700">Activo</span>
-              </label>
-            </div>
-            <button
-              type="submit"
-              className="w-full py-3 mt-4 text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {editMode ? "Actualizar Plantel" : "Guardar Plantel"}
-            </button>
-          </form>
-        )}
-
-        <div className="overflow-x-auto shadow-md rounded-lg">
-          <table className="min-w-full bg-white table-auto">
-            <thead>
-              <tr className="bg-gray-100">
-                <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Nombre</th>
-                <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Dirección</th>
-                <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Fecha de Creación</th>
-                <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Activo</th>
-                <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {planteles.map((plantel) => (
-                <tr key={plantel._id} className="border-b border-gray-200 hover:bg-gray-50">
-                  <td className="px-6 py-4 text-sm font-medium text-gray-800">{plantel.nombre}</td>
-                  <td className="px-6 py-4 text-sm text-gray-600">{plantel.direccion}</td>
-                  <td className="px-6 py-4 text-sm text-gray-500">
-                    {new Date(plantel.fechaCreacion).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">
-                    {plantel.activo ? "Activo" : "Inactivo"}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500 space-x-2">
-                    <button
-                      onClick={() => handleEdit(plantel)}
-                      className="text-blue-600 hover:text-blue-800"
-                    >
-                      <FaEdit />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(plantel._id)}
-                      className="text-red-600 hover:text-red-800"
-                    >
-                      <FaTrashAlt />
-                    </button>
-                  </td>
+        {/* TABLA DE PLANTELES */}
+        <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Plantel</th>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Ubicación</th>
+                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">IPs</th>
+                  <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Estado</th>
+                  <th className="px-6 py-4 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Acciones</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {planteles.length === 0 ? (
+                    <tr>
+                        <td colSpan="5" className="px-6 py-10 text-center text-gray-500">
+                            <div className="flex flex-col items-center">
+                                <FaBuilding className="text-4xl text-gray-300 mb-2" />
+                                <p>No hay planteles registrados.</p>
+                            </div>
+                        </td>
+                    </tr>
+                ) : (
+                    planteles.map((plantel) => (
+                    <tr key={plantel._id} className="hover:bg-blue-50 transition-colors duration-150">
+                        
+                        {/* Nombre + Icono */}
+                        <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                                <div className="flex-shrink-0 h-10 w-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
+                                    <FaBuilding />
+                                </div>
+                                <div className="ml-4">
+                                    <div className="text-sm font-semibold text-gray-900">{plantel.nombre}</div>
+                                    <div className="text-xs text-gray-400">
+                                        Alta: {plantel.fechaCreacion ? new Date(plantel.fechaCreacion).toLocaleDateString() : 'N/A'}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        {/* Dirección */}
+                        <td className="px-6 py-4">
+                            <div className="flex items-start max-w-xs">
+                                <FaMapMarkerAlt className="text-gray-400 mt-1 mr-2 flex-shrink-0" />
+                                <span className="text-sm text-gray-600 truncate" title={plantel.direccion}>
+                                    {plantel.direccion}
+                                </span>
+                            </div>
+                        </td>
+
+                        {/* IPs */}
+                        <td className="px-6 py-4">
+                            <div className="flex flex-wrap gap-1">
+                                {plantel.ipsPermitidas && plantel.ipsPermitidas.length > 0 ? (
+                                    plantel.ipsPermitidas.map((ip, idx) => (
+                                        <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                            {ip}
+                                        </span>
+                                    ))
+                                ) : (
+                                    <span className="text-xs text-red-500">Sin IPs</span>
+                                )}
+                            </div>
+                        </td>
+
+                        {/* Estado */}
+                        <td className="px-6 py-4 whitespace-nowrap text-center">
+                            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${
+                                plantel.activo
+                                    ? "bg-green-100 text-green-800 border-green-200"
+                                    : "bg-red-100 text-red-800 border-red-200"
+                            }`}>
+                                {plantel.activo ? <FaCheckCircle className="mr-1"/> : <FaTimesCircle className="mr-1"/>}
+                                {plantel.activo ? "Activo" : "Inactivo"}
+                            </span>
+                        </td>
+
+                        {/* Acciones */}
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onClick={() => handleEdit(plantel)} className="text-blue-600 hover:text-blue-900 mr-4 transition-colors" title="Editar">
+                                <FaEdit size={18} />
+                            </button>
+                            <button onClick={() => handleDelete(plantel._id)} className="text-red-500 hover:text-red-700 transition-colors" title="Eliminar">
+                                <FaTrashAlt size={18} />
+                            </button>
+                        </td>
+                    </tr>
+                    ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
 
       </div>

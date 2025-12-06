@@ -12,20 +12,19 @@ export const getPlanteles = async (req, res) => {
 
 export const createPlantel = async (req, res) => {
   try {
-    const { nombre, direccion, ciudad, estado, activo, latitud, longitud } = req.body;
+    // CAMBIO: Solo extraemos lo que el formulario envía
+    const { nombre, direccion, activo, ipsPermitidas } = req.body;
 
-    if (isNaN(latitud) || isNaN(longitud)) {
-      return res.status(400).json({ message: "Las coordenadas de latitud y longitud son inválidas." });
+    // Validación de seguridad para IPs
+    if (!ipsPermitidas || !Array.isArray(ipsPermitidas) || ipsPermitidas.length === 0) {
+      return res.status(400).json({ message: "Debes registrar al menos una IP autorizada." });
     }
 
     const newPlantel = new Plantel({
       nombre,
       direccion,
-      ciudad,
-      estado,
       activo,
-      latitud,
-      longitud
+      ipsPermitidas 
     });
 
     const savedPlantel = await newPlantel.save();
@@ -35,7 +34,6 @@ export const createPlantel = async (req, res) => {
     return res.status(500).json({ message: "Error al crear el plantel", error: error.message });
   }
 };
-
 
 export const getPlantel = async (req, res) => {
   try {

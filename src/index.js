@@ -1,7 +1,12 @@
-import app from './app.js'
+// UBICACIÓN: src/index.js
+import app from './app.js';       // Importamos la app configurada
 import { connectDB } from './db.js';
 
+console.log('Iniciando servidor...');
 connectDB();
-app.listen(4000, () => {
-    console.log("Servidor corriendo en el puerto 4000");
+
+const port = process.env.PORT || 4000;
+
+app.listen(port, () => {
+    console.log(`Servidor corriendo en el puerto: ${port}`);
 });

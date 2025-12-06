@@ -1,0 +1,118 @@
+Iniciando servidor...
+Servidor corriendo en el puerto: \\.\pipe\577b45bf-42f2-4fd5-9c61-6b90be457cde
+>>> DB is connected
+[0mPOST /api/login [32m200[0m 113.550 ms - 402[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/planteles [36m304[0m 7.561 ms - -[0m
+[0mGET /api/employees [36m304[0m 19.289 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [36m304[0m 18.672 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-01&fechaFin=2025-12-06 [32m200[0m 11.158 ms - 1271[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/tipohorarios [36m304[0m 5.725 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/employees [36m304[0m 11.598 ms - -[0m
+[0mGET /api/employees [32m200[0m 7.339 ms - 4162[0m
+[0mGET /api/tipohorarios [36m304[0m 2.093 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/tipohorarios [36m304[0m 5.017 ms - -[0m
+[0mGET /api/employees [36m304[0m 11.678 ms - -[0m
+[0mGET /api/employees [32m200[0m 10.325 ms - 4162[0m
+[0mGET /api/tipohorarios [36m304[0m 1.916 ms - -[0m
+[0mGET /api/planteles [32m200[0m 2.102 ms - 1157[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/tipohorarios [36m304[0m 3.397 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/employees [36m304[0m 9.596 ms - -[0m
+[0mGET /api/employees [32m200[0m 5.796 ms - 4162[0m
+[0mGET /api/planteles [36m304[0m 2.276 ms - -[0m
+[0mGET /api/reporte [36m304[0m 18.684 ms - -[0m
+[0mGET /api/planteles [36m304[0m 1.745 ms - -[0m
+[0mGET /uploads/1764716629907-746261271.jpg [32m200[0m 3.112 ms - 48695[0m
+[0mGET /uploads/1764766919675-292926552.jpg [32m200[0m 2.124 ms - 64282[0m
+[0mGET /uploads/1764805350946-11743759.jpg [32m200[0m 3.643 ms - 48390[0m
+[0mGET /uploads/1764853768886-676400435.jpg [32m200[0m 3.000 ms - 82592[0m
+[0mGET /uploads/1764940076274-31317916.jpg [32m200[0m 1.737 ms - 120696[0m
+[0mGET /uploads/1764977972069-480017849.jpg [36m304[0m 0.558 ms - -[0m
+[0mGET /uploads/1764774737974-241326621.jpg [32m200[0m 1.080 ms - -[0m
+[0mGET /uploads/1764774750020-156210233.jpg [32m200[0m 0.920 ms - -[0m
+[0mGET /uploads/1764861911391-157110749.jpg [32m200[0m 0.605 ms - -[0m
+[0mGET /uploads/1764947356500-510119071.jpg [32m200[0m 0.810 ms - 57476[0m
+[0mGET /uploads/1765033891675-327144834.jpg [36m304[0m 0.367 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/employees [36m304[0m 6.660 ms - -[0m
+[0mGET /api/planteles [36m304[0m 2.097 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [36m304[0m 9.195 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/tipohorarios [36m304[0m 3.290 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/employees [36m304[0m 7.878 ms - -[0m
+[0mGET /api/employees [32m200[0m 5.467 ms - 4162[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/planteles [36m304[0m 3.062 ms - -[0m
+[0mGET /api/employees [36m304[0m 7.503 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [36m304[0m 8.509 ms - -[0m
+[0mPOST /api/login [32m200[0m 64.076 ms - 402[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/planteles [36m304[0m 3.286 ms - -[0m
+[0mGET /api/employees [36m304[0m 9.118 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [36m304[0m 17.885 ms - -[0m
+[0mGET /api/reporte [36m304[0m 16.573 ms - -[0m
+[0mGET /api/planteles [36m304[0m 1.749 ms - -[0m
+[0mGET /uploads/1764770639779-553111265.jpg [32m200[0m 1.544 ms - -[0m
+[0mGET /uploads/1764857377680-969665131.jpg [32m200[0m 1.421 ms - -[0m
+[0mGET /uploads/1764889354553-120243852.jpg [32m200[0m 0.798 ms - -[0m
+[0mGET /uploads/1764943729912-93304351.jpg [32m200[0m 0.752 ms - -[0m
+[0mGET /uploads/1764975794035-790132171.jpg [32m200[0m 1.006 ms - -[0m
+[0mGET /uploads/1765029929365-767171350.jpg [32m200[0m 2.767 ms - -[0m
+[0mGET /uploads/1764767423247-461003819.jpg [36m304[0m 0.734 ms - -[0m
+[0mGET /uploads/1764853749367-369472544.jpg [36m304[0m 0.752 ms - -[0m
+[0mGET /uploads/1764893147780-878976262.jpg [36m304[0m 0.598 ms - -[0m
+[0mGET /uploads/1764979322973-540592360.jpg [36m304[0m 0.617 ms - -[0m
+[0mGET /uploads/1764940258080-123107252.jpg [36m304[0m 0.357 ms - -[0m
+[0mGET /uploads/1765026467585-125347433.jpg [36m304[0m 0.277 ms - -[0m
+[0mGET /uploads/1764941233331-549437834.jpg [32m200[0m 0.714 ms - 34909[0m
+[0mGET /uploads/1764979501521-20513291.jpg [32m200[0m 0.440 ms - 41914[0m
+[0mGET /uploads/1765026022066-359122033.jpg [32m200[0m 0.639 ms - 69432[0m
+[0mGET /uploads/1764770541949-697530202.jpg [36m304[0m 1.047 ms - -[0m
+[0mGET /uploads/1764806637567-578354043.jpg [32m200[0m 1.570 ms - 46207[0m
+[0mGET /uploads/1764854534859-240583277.jpg [32m200[0m 1.145 ms - 43489[0m
+[0mGET /uploads/1764893111508-625942333.jpg [36m304[0m 0.439 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/planteles [32m200[0m 3.542 ms - 1157[0m
+[0mGET /api/employees [32m200[0m 8.457 ms - 4162[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [32m200[0m 10.111 ms - 843[0m
+[0mGET /api/planteles [36m304[0m 1.953 ms - -[0m
+[0mGET /api/tipohorarios [32m200[0m 1.794 ms - 2017[0m
+[0mPOST /api/login [32m200[0m 74.119 ms - 402[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/planteles [36m304[0m 2.786 ms - -[0m
+[0mGET /api/employees [36m304[0m 6.445 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [36m304[0m 8.546 ms - -[0m
+[0mPOST /api/login [32m200[0m 63.083 ms - 402[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/planteles [36m304[0m 2.888 ms - -[0m
+[0mGET /api/employees [36m304[0m 7.343 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [36m304[0m 10.400 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/tipohorarios [36m304[0m 2.378 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/employees [36m304[0m 6.852 ms - -[0m
+[0mGET /api/employees [32m200[0m 5.046 ms - 4162[0m
+[0mGET /api/planteles [36m304[0m 1.690 ms - -[0m
+[0mGET /api/reporte [32m200[0m 9.406 ms - 34037[0m
+[0mGET /api/planteles [36m304[0m 1.677 ms - -[0m
+Empleado ID: 692f5066dd113ccf33f7c5a0
+[0mGET /api/planteles [36m304[0m 3.544 ms - -[0m
+[0mGET /api/employees [36m304[0m 8.423 ms - -[0m
+[0mGET /api/checadas/stats?fechaInicio=2025-12-06&fechaFin=2025-12-06 [36m304[0m 11.788 ms - -[0m
+[0mGET /api/employees [33m401[0m 0.405 ms - 44[0m
+[0mPOST /api/login [32m200[0m 62.962 ms - 380[0m
+[0mGET /api/planteles [32m200[0m 2.214 ms - 1157[0m
+[0mGET /api/checadas/692f7246dd113ccf33f7d516 [32m200[0m 5.068 ms - 2941[0m
+--- PROCESANDO CHECADA ---
+[0mPOST /api/checadas [33m403[0m 131.142 ms - 95[0m
+--- PROCESANDO CHECADA ---
+⏰ Hora Servidor (MX): 12:22 | Entrada Oficial: 11:45 | Diff: 37 min
+[0mPOST /api/checadas [32m201[0m 59.457 ms - 447[0m
+[0mGET /api/checadas/692f7246dd113ccf33f7d516 [32m200[0m 5.292 ms - 3522[0m

@@ -1,0 +1,34 @@
+Iniciando servidor...
+Servidor corriendo en el puerto: \\.\pipe\ec986782-8732-4e2a-82d1-7db12571ca56
+>>> DB is connected
+[0mGET /robots.txt [33m404[0m 2.110 ms - 149[0m
+[0mGET / [33m404[0m 0.480 ms - 139[0m
+[0mGET /.git/config [33m404[0m 0.305 ms - 150[0m
+[0mGET /.env [33m404[0m 0.238 ms - 143[0m
+[0mGET /.env.example [33m404[0m 0.336 ms - 151[0m
+[0mGET /.env.development [33m404[0m 0.222 ms - 155[0m
+[0mGET /.env.production [33m404[0m 0.236 ms - 154[0m
+[0mGET /api/.env [33m404[0m 0.767 ms - 147[0m
+[0mGET /backend/.env [33m404[0m 0.528 ms - 151[0m
+[0mGET /_profiler/phpinfo [33m404[0m 0.306 ms - 156[0m
+[0mGET /admin/phpinfo.php [33m404[0m 0.240 ms - 156[0m
+[0mGET /phpinfo.php [33m404[0m 0.347 ms - 150[0m
+[0mGET /phpinfo [33m404[0m 0.269 ms - 146[0m
+[0mGET /info.php [33m404[0m 0.298 ms - 147[0m
+[0mGET /index.php/phpinfo [33m404[0m 0.215 ms - 156[0m
+[0mGET /symfony/_profiler/phpinfo [33m404[0m 0.292 ms - 164[0m
+[0mGET /app_dev.php/_profiler/phpinfo [33m404[0m 0.238 ms - 168[0m
+[0mGET /test.php [33m404[0m 0.239 ms - 147[0m
+[0mGET /dashboard/info.php [33m404[0m 0.309 ms - 157[0m
+[0mGET / [33m404[0m 0.231 ms - 139[0m
+[0mGET /.aws/credentials [33m404[0m 0.222 ms - 155[0m
+[0mGET /config/database.yml [33m404[0m 0.244 ms - 158[0m
+[0mGET /settings.py [33m404[0m 0.238 ms - 150[0m
+[0mGET /logs/debug.log [33m404[0m 0.232 ms - 153[0m
+[0mGET /.env.js [33m404[0m 0.217 ms - 146[0m
+[0mGET /debug.log [33m404[0m 0.223 ms - 148[0m
+[0mGET /logs/error.log [33m404[0m 0.223 ms - 153[0m
+[0mGET /laravel.log [33m404[0m 0.216 ms - 150[0m
+[0mGET /logs/debug.log [33m404[0m 0.216 ms - 153[0m
+[0mGET /storage/logs/laravel.log [33m404[0m 0.233 ms - 163[0m
+[0mGET /wp-content/debug.log [33m404[0m 0.223 ms - 159[0m

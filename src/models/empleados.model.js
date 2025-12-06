@@ -5,7 +5,6 @@ const employeeSchema = new mongoose.Schema({
     type: String,
     required: true,
     maxlength: 100,
-
   },
   email: {
     type: String,
@@ -13,10 +12,10 @@ const employeeSchema = new mongoose.Schema({
     unique: true,
     match: [/^\S+@\S+\.\S+$/, 'Email no válido'],
   },
-  
   role: {
     type: String,
-    enum: ['admin', 'employee'],
+    // CORRECCIÓN 1: Agregamos 'client' para que coincida con tu controlador
+    enum: ['admin', 'employee', 'client'], 
     default: 'employee',
   },
   photo: {
@@ -26,7 +25,12 @@ const employeeSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'TipoHorario'
   },
-
+  // CORRECCIÓN 2: Cambiamos a false para permitir registro sin plantel inicial
+  plantel: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Plantel',
+    required: false, 
+  },
   fechaEntrada: {
     type: Date,
     required: false,
@@ -35,7 +39,6 @@ const employeeSchema = new mongoose.Schema({
     type: Date,
     required: false,
   },
-
   dateJoined: {
     type: Date,
     default: Date.now,
@@ -43,5 +46,4 @@ const employeeSchema = new mongoose.Schema({
 });
 
 const Employee = mongoose.model('Employee', employeeSchema);
-
 export default Employee;

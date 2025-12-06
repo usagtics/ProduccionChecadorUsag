@@ -1,5 +1,6 @@
+// src/context/checadasContext.jsx
 import React, { createContext, useContext, useState } from 'react';
-import { postChecadaRequest, getChecadasRequest } from "../api/checadas";
+import { postChecadaRequest, getChecadasRequest, getStatsRequest } from "../api/checadas";
 
 const ChecadasContext = createContext();
 
@@ -7,6 +8,10 @@ export const useChecadas = () => useContext(ChecadasContext);
 
 export const ChecadasProvider = ({ children }) => {
   const [checadas, setChecadas] = useState([]);
+  
+  // Estado para las estadísticas (Asistencias, Retardos, Faltas)
+  const [stats, setStats] = useState({ asistencias: 0, retardos: 0, faltas: 0 });
+  
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -33,14 +38,26 @@ export const ChecadasProvider = ({ children }) => {
     }
   };
 
+  const obtenerEstadisticas = async (fechas) => {
+    try {
+      const res = await getStatsRequest(fechas);
+      // El backend ahora devuelve { asistencias, retardos, faltas, porPlantel }
+      setStats(res.data); 
+    } catch (error) {
+      console.error("Error al cargar estadísticas:", error);
+    }
+  };
+
   return (
     <ChecadasContext.Provider
       value={{
         checadas,
+        stats, 
         loading,
         error,
         registrarChecada,
         obtenerChecadasEmpleado,
+        obtenerEstadisticas, 
       }}
     >
       {children}
